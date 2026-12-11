@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>ORBITA — 3D Orbital Command, Earth Imaging & Weather Inspector</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="mobile.css">
 </head>
 <body>
     <!-- Top-Left Brand Pill with Custom Logo -->
@@ -17,6 +18,19 @@
             <span>TARGET: <b id="pill-sat">ISS (ZARYA)</b></span>
             <span>OVER: <b id="pill-country" style="color:var(--sage);">SCANNING</b></span>
             <span id="clock">UTC --:--:--</span>
+        </div>
+
+        <div id="station-focus-bar" aria-label="Quick station focus">
+            <button type="button" onclick="selectPreset('ISS')" class="station-focus iss">ISS</button>
+            <button type="button" onclick="selectPreset('TIANGONG')" class="station-focus tiangong">TIANGONG</button>
+        </div>
+
+        <div id="info-legend" aria-label="Satellite information filter">
+            <button type="button" class="info-filter active" data-status="ALL" onclick="setInfoFilter('ALL', this)">All</button>
+            <button type="button" class="info-filter" data-status="STATION" onclick="setInfoFilter('STATION', this)"><i class="legend-dot station"></i>Stations</button>
+            <button type="button" class="info-filter" data-status="FULL" onclick="setInfoFilter('FULL', this)"><i class="legend-dot full"></i>Full</button>
+            <button type="button" class="info-filter" data-status="PARTIAL" onclick="setInfoFilter('PARTIAL', this)"><i class="legend-dot partial"></i>Partial</button>
+            <button type="button" class="info-filter" data-status="NONE" onclick="setInfoFilter('NONE', this)"><i class="legend-dot none"></i>No Info</button>
         </div>
     </div>
 
@@ -100,7 +114,7 @@
         <div class="tele-box" style="margin-top:0;line-height:1.8;">
             <div>Rotate 360° <span>W A S D / Drag</span></div>
             <div>Zoom In / Out <span>+ / - / Scroll</span></div>
-            <div>Featured Sats <span>1, 2, 3, 4</span></div>
+            <div>Featured Sats <span>1, 2, 3, 4, 5</span></div>
             <div>Next / Prev Sat <span>N / P / Click</span></div>
             <div>Focus India <span>I</span></div>
             <div>View Max & Cam <span>M</span></div>
@@ -134,6 +148,8 @@
                     <div><b>STATION LINK:</b> <span id="d-gs" style="color:var(--sage);">--</span></div>
                 </div>
                 <div class="dossier-payload">
+                    <div id="d-info-badge" class="info-badge full">FULL INFORMATION AVAILABLE</div>
+                    <div id="d-no-info-alert" class="no-info-alert" role="alert">NO INFORMATION AVAILABLE</div>
                     <b style="color:var(--sage);display:block;margin-bottom:3px;">IMAGING & MISSION CAPABILITIES</b>
                     <span id="d-details">--</span>
                 </div>
@@ -157,6 +173,26 @@
             </div>
         </div>
     </div>
+
+    <aside id="mobile-info-sheet" aria-live="polite">
+        <div class="sheet-grabber"></div>
+        <div class="sheet-head">
+            <div>
+                <div id="sheet-status" class="info-badge full">FULL INFORMATION AVAILABLE</div>
+                <h2 id="sheet-name">ISS (ZARYA)</h2>
+            </div>
+            <div class="sheet-actions">
+                <button id="sheet-follow" type="button" onclick="toggleSheetFollow()">Follow</button>
+                <button type="button" onclick="closeMobileSheet()">Close</button>
+            </div>
+        </div>
+        <div id="sheet-no-info" class="no-info-alert">NO INFORMATION AVAILABLE</div>
+        <div class="sheet-telemetry">
+            <span>ALT <b id="sheet-alt">-- KM</b></span>
+            <span>VEL <b id="sheet-vel">-- KM/S</b></span>
+            <span>POS <b id="sheet-coords">--</b></span>
+        </div>
+    </aside>
 
     <div id="canvas-container"></div>
 

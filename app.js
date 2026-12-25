@@ -141,6 +141,7 @@ function setOrbitaMode(mode) {
         document.getElementById("solar-dossier").hidden = true;
     }
     document.body.classList.toggle("solar-mode", orbitaMode === "solar");
+    if (window.ORBITA_WEATHER) window.ORBITA_WEATHER.setMode(orbitaMode);
     document.querySelectorAll(".mode-button").forEach(button => {
         button.classList.toggle("active", button.dataset.mode === orbitaMode);
     });
@@ -1020,6 +1021,13 @@ window.ORBITA_APP = {
         tags: selectedSat.tags.slice(),
         infoStatus: selectedSat.infoStatus
     } : null,
+    getGroundStations: () => GROUND_STATIONS.map(({ name, agency, lat, lon }) => ({ name, agency, lat, lon })),
+    getWeatherContext: () => ({ earthGroup, earthRadius: GLOBE_R }),
+    getWeatherPosition: (lat, lon, altKm) => latLonAltToVector3(lat, lon, altKm),
+    focusWeatherLocation: (lat, lon) => {
+        if (orbitaMode !== "earth") setOrbitaMode("earth");
+        focusLatLon(lat, lon, 10.2);
+    },
     focusSatellite: query => {
         const key = String(query || "").trim().toUpperCase();
         if (!key) return null;
@@ -1090,6 +1098,7 @@ window.ORBITA_APP = {
         if (wxSat) selectSatellite(wxSat);
     }
 };
+window.ORBITA_WEATHER.init(window.ORBITA_APP);
 window.ORBITA_VOICE.init(window.ORBITA_APP);
 
 // 9. Keyboard & Mouse Controls
@@ -1230,6 +1239,7 @@ function animate() {
     earthGroup.rotation.x += (targetRotX - earthGroup.rotation.x) * 0.1;
     earthGroup.updateMatrixWorld(true);
     starField.rotation.y += 0.00008;
+    window.ORBITA_WEATHER.tick(frameDelta);
 
     if (viewMaxActive && selectedSat) {
         selectedSat.mesh.getWorldPosition(tmpPos);

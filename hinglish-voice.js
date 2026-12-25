@@ -294,7 +294,8 @@
 
         const weatherSatellite = hasAny(query, ["weather satellite", "weather satellites", "mausam satellite", "mausam satellites"])
             || hasAny(query, ["insat", "noaa"]);
-        if (hasAny(query, ["weather", "mausam", "cyclone"]) && !weatherSatellite
+        if (hasAny(query, ["weather", "mausam", "cyclone", "temperature", "temp", "barish", "baarish", "cloud", "clouds", "badal"])
+            && !weatherSatellite
             && !hasAny(query, ["weather satellites", "mausam satellites"])) {
             return weatherQuery(raw);
         }

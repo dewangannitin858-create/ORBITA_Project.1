@@ -444,3 +444,26 @@
         #inspector-reopen { display: none !important; }
         .inspector-callout-pill { max-width: calc(100vw - 24px); }
     }
+
+@media (max-width: 767px) {
+        #drawer-weather {
+            top: calc(153px + env(safe-area-inset-top));
+            left: 56px;
+            right: 8px;
+            width: auto;
+            max-height: calc(100dvh - 170px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+            overflow-y: auto;
+            padding: 11px;
+            border-radius: 17px;
+        }
+        #drawer-weather .drawer-head { gap: 5px; }
+        #drawer-weather .drawer-head span { font-size: 9px; letter-spacing: .6px; }
+        #drawer-weather .weather-actions { flex-wrap: wrap; }
+        #drawer-weather .weather-actions button { min-width: 44%; }
+        #drawer-weather .weather-current { padding: 8px; }
+        #drawer-weather .weather-metrics { gap: 4px; }
+        #drawer-weather .weather-metrics > div { padding: 6px; }
+        #drawer-weather .weather-layer-toggles { grid-template-columns: 1fr; }
+        .satellite-weather-strip { margin: 6px 0; }
+        .satellite-weather-value { font-size: 8px; }
+}

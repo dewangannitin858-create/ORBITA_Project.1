@@ -260,6 +260,7 @@
         if (labelLayer) buildLabels();
         selectedPhotoKey = "";
         updatePhoto(selectedSatellite);
+        if (window.ORBITA_WEATHER) window.ORBITA_WEATHER.onSatelliteSelected(selectedSatellite);
         updateTelemetry(selectedSatellite, "", {});
     }
 
@@ -430,6 +431,7 @@
 
     function updateTelemetry(satellite, region, fallback) {
         if (!satellite) return;
+        if (window.ORBITA_WEATHER) window.ORBITA_WEATHER.updateSubSatellite(satellite);
         fallback = fallback || {};
         const values = {
             "d-norad": satellite.norad ? "#" + satellite.norad : "--",

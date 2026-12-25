@@ -103,6 +103,7 @@
         <button class="dock-btn" data-tip="Satellites, Imaging & Weather" onclick="toggleDrawer('drawer-sats', this)">🛰️</button>
         <button class="dock-btn" data-tip="Ground Stations" onclick="toggleDrawer('drawer-gs', this)">📡</button>
         <button class="dock-btn" data-tip="Live OSINT Feeds" onclick="toggleDrawer('drawer-osint', this)">🌐</button>
+        <button id="weather-dock-button" class="dock-btn" data-tip="ORBITA Weather" onclick="toggleDrawer('drawer-weather', this)">🌦️</button>
         <button class="dock-btn" data-tip="Voice AI Chat" onclick="toggleDrawer('drawer-voice', this)">💬</button>
         <button class="dock-btn" data-tip="Keyboard Shortcuts" onclick="toggleDrawer('drawer-keys', this)">⌨️</button>
     </div>
@@ -132,6 +133,10 @@
             <div>COORDS <span id="t-coords">--° N, --° E</span></div>
             <div>STATION <span id="t-gs-link" style="color:var(--sage);">SEARCHING...</span></div>
         </div>
+        <section id="d-weather-strip-list" class="satellite-weather-strip" aria-live="polite">
+            <div class="satellite-weather-heading"><b>GROUND WEATHER BELOW</b><button type="button" data-weather-refresh-satellite aria-label="Refresh ground weather">↻</button></div>
+            <div class="satellite-weather-value">Select a satellite to load live ground weather.</div>
+        </section>
         <button id="view-max-btn" class="clay-action-btn" onclick="toggleViewMax()">⛶ VIEW MAX (CAMERA & 3D) [M]</button>
     </div>
 
@@ -155,6 +160,47 @@
             <button id="btn-flights" class="clay-toggle" onclick="toggleFlights()">✈️ India Flights</button>
         </div>
         <div id="osint-readout" style="margin-top:9px;font-size:11px;color:var(--muted);">Toggle live global events on globe.</div>
+    </div>
+
+    <div id="drawer-weather" class="clay-drawer weather-drawer">
+        <div class="drawer-head">
+            <span>🌦️ ORBITA Weather Command</span>
+            <button class="close-x" type="button" data-weather-close aria-label="Close weather panel">✕</button>
+        </div>
+        <div class="weather-search">
+            <input id="weather-city-search" type="search" autocomplete="off" placeholder="Search any city (Raipur, Tokyo...)">
+            <button id="weather-city-submit" type="button">Search</button>
+        </div>
+        <div class="weather-actions">
+            <button id="weather-location-button" type="button">◎ My Location</button>
+            <button id="weather-selected-point" type="button">Selected Satellite Ground Point</button>
+        </div>
+        <div id="weather-place-chips" class="weather-place-chips" aria-label="Ground station weather shortcuts"></div>
+        <section class="weather-current" aria-live="polite">
+            <div class="weather-current-top">
+                <span id="weather-icon" class="weather-icon">🌤️</span>
+                <div class="weather-current-copy">
+                    <b id="weather-place-name">Choose a location</b>
+                    <span id="weather-condition">Live weather from Open-Meteo</span>
+                    <span id="weather-update-status" role="status">Search a city or use your location.</span>
+                </div>
+                <span id="weather-day-night" class="weather-day-night">--</span>
+            </div>
+            <div class="weather-temperature"><strong id="weather-temperature">--°</strong><span>FEELS <b id="weather-feels-like">--°C</b></span></div>
+            <div class="weather-metrics">
+                <div><b>WIND</b><span id="weather-wind">--</span></div>
+                <div><b>HUMIDITY</b><span id="weather-humidity">--</span></div>
+                <div><b>CLOUDS</b><span id="weather-cloud-cover">--</span></div>
+                <div><b>RAIN / PRECIP</b><span id="weather-precipitation">--</span></div>
+                <div><b>PRESSURE</b><span id="weather-pressure">--</span></div>
+                <div><b>UV INDEX</b><span id="weather-uv">--</span></div>
+            </div>
+        </section>
+        <div class="weather-layer-toggles">
+            <button id="weather-cloud-toggle" type="button" aria-pressed="false">3D Clouds: OFF</button>
+            <button id="weather-pins-toggle" type="button" aria-pressed="false">Live Weather Pins: OFF</button>
+        </div>
+        <div id="weather-panel-note" class="weather-panel-note">Free live weather · Open-Meteo · No API key</div>
     </div>
 
     <!-- Drawer 4: Voice AI Chat -->
@@ -248,6 +294,10 @@
                     <div><b>STATION LINK:</b> <span id="d-gs" style="color:var(--sage);">--</span></div>
                     <div hidden><span id="d-orbit">--</span></div>
                 </div>
+                <section id="d-weather-strip-max" class="satellite-weather-strip" aria-live="polite">
+                    <div class="satellite-weather-heading"><b>GROUND WEATHER BELOW</b><button type="button" data-weather-refresh-satellite aria-label="Refresh ground weather">↻</button></div>
+                    <div class="satellite-weather-value">Select a satellite to load live ground weather.</div>
+                </section>
                 <div class="dossier-payload">
                     <div id="d-info-badge" class="info-badge full">FULL INFORMATION AVAILABLE</div>
                     <div id="d-no-info-alert" class="no-info-alert" role="alert">NO INFORMATION AVAILABLE</div>
@@ -311,6 +361,10 @@
                 <span>VEL <b id="sheet-vel">-- KM/S</b></span>
                 <span>POS <b id="sheet-coords">--</b></span>
             </div>
+            <section id="d-weather-strip-sheet" class="satellite-weather-strip" aria-live="polite">
+                <div class="satellite-weather-heading"><b>GROUND WEATHER BELOW</b><button type="button" data-weather-refresh-satellite aria-label="Refresh ground weather">↻</button></div>
+                <div class="satellite-weather-value">Select a satellite to load live ground weather.</div>
+            </section>
             <div id="sheet-inspector-details" class="sheet-inspector-details"></div>
             <section class="real-photo-card" aria-label="Real spacecraft photo">
                 <div class="real-photo-heading"><span>REAL PHOTO</span><span id="photo-status-sheet">Resolving image…</span></div>
@@ -343,6 +397,7 @@
     <script src="orbit-visualizer.js"></script>
     <script src="hinglish-voice.js"></script>
     <script src="mobile-ux.js"></script>
+    <script src="weather-engine.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

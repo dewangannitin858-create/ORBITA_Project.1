@@ -142,6 +142,7 @@ function setOrbitaMode(mode) {
     }
     document.body.classList.toggle("solar-mode", orbitaMode === "solar");
     if (window.ORBITA_WEATHER) window.ORBITA_WEATHER.setMode(orbitaMode);
+    if (window.ORBITA_ENHANCE) window.ORBITA_ENHANCE.setMode(orbitaMode);
     document.querySelectorAll(".mode-button").forEach(button => {
         button.classList.toggle("active", button.dataset.mode === orbitaMode);
     });
@@ -167,7 +168,7 @@ const CORE_TLES = [
         res: "Crew capacity: 3 | 110 m span",
         details: "Tiangong (China's CSS) is a 3-module-class crewed space station for research, docking, and Earth observation.",
         l1: "1 48274U 21035A   26325.50000000  .00017000  00000-0  80000-4 0  9999",
-        l2: "2 48274  41.4682 185.0000 0006400 300.0000 60.0000 15.60200000123456"
+        l2: "2 48274  41.4682 185.0000 0006400 300.0000  60.0000 15.60200000123456"
     },
     {
         key: "CARTOSAT", name: "CARTOSAT-3 (ISRO)", tags: ["ISRO", "IMAGING"], badge: "LAND MAP", color: 0xd4b483,
@@ -1098,6 +1099,12 @@ window.ORBITA_APP = {
         if (wxSat) selectSatellite(wxSat);
     }
 };
+window.ORBITA_ENHANCE.init({
+    app: window.ORBITA_APP,
+    earthGroup,
+    earthRadius: GLOBE_R,
+    sunLight
+});
 window.ORBITA_WEATHER.init(window.ORBITA_APP);
 window.ORBITA_VOICE.init(window.ORBITA_APP);
 
@@ -1240,6 +1247,7 @@ function animate() {
     earthGroup.updateMatrixWorld(true);
     starField.rotation.y += 0.00008;
     window.ORBITA_WEATHER.tick(frameDelta);
+    window.ORBITA_ENHANCE.tick();
 
     if (viewMaxActive && selectedSat) {
         selectedSat.mesh.getWorldPosition(tmpPos);

@@ -2,69 +2,80 @@
   <img src="logo.svg" width="84" alt="ORBITA Logo" />
 </p>
 
-# 🛰️ Project ORBITA — 3D Orbital Command & Voice Satellite Inspector
+# ORBITA v4.0 — Orbital Command & Earth Intelligence
 
-![Live App](https://img.shields.io/badge/Live%20App-Vercel%20Production-7fa38d?style=for-the-badge)
-![Version](https://img.shields.io/badge/Version-v3.3%20Clay%20HUD-c88a65?style=for-the-badge)
-![Engine](https://img.shields.io/badge/Engine-Three.js%20%7C%20SGP4%20%7C%20Web%20Speech%20AI-181b22?style=for-the-badge)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-7fa38d?style=for-the-badge)](https://orbitaproject1.vercel.app)
+[![MIT License](https://img.shields.io/badge/License-MIT-c88a65?style=for-the-badge)](LICENSE)
+[![Three.js r128](https://img.shields.io/badge/Three.js-r128-181b22?style=for-the-badge)](https://threejs.org/)
+[![Vanilla JavaScript](https://img.shields.io/badge/Vanilla-JavaScript-f0c95b?style=for-the-badge)](#modular-architecture)
+[![Zero API Keys](https://img.shields.io/badge/API%20Keys-Zero-7fa38d?style=for-the-badge)](#v40-highlights)
 
-> **Live App:** **[orbitaproject1.vercel.app](https://orbitaproject1.vercel.app)**  
-> **Project ORBITA** is an interactive, distraction-free 3D satellite tracking and orbital intelligence command center built with a matte dark Claymorphism UI, SGP4 orbital mechanics, live OSINT feeds, and a two-way conversational Voice AI assistant.
+**ORBITA** is a browser-based 3D satellite command center built with plain HTML, CSS, and JavaScript. Track a 139-satellite SGP4 catalog, inspect spacecraft and ground imagery, explore the Solar System, and use natural Hinglish or English voice and text commands.
 
----
+## v4.0 Highlights
 
-## 🖥️ Interface & How It Works
+- **139 SGP4 satellites** with four information-status filters, live telemetry, four orbit-visualization modes, and eight ground stations.
+- **Class-specific 3D satellite models**, real spacecraft photo viewer, 3D engine-block callouts, and live ground imagery below the selected satellite.
+- **39-body Solar System** with planets, major moons, deep-space probes, elliptical paths, moon orbits, and LEO/MEO/GEO orbit visualization.
+- **Hinglish Voice & Typing AI** for satellite search, navigation, weather, Solar System bodies, day/night display, and pass predictions.
+- **Mobile 3-state swipe sheet** with Peek, Half, and Expanded dossier states, keyboard-aware command controls, and safe-area support.
+- **Live Open-Meteo weather** with city search, satellite-ground weather, procedural/cloud imagery fallback, and toggleable 3D clouds and weather pins.
+- **Real-time solar terminator and procedural city lights**, aligned to the current subsolar point without external map textures.
+- **SGP4 next-pass predictor** for key satellites and the selected target, with observer city/GPS selection, rise/peak/set details, visibility, countdowns, and click-to-focus.
 
-- **Clean Space Canvas:** Opens directly to a photorealistic 3D Earth with real continents, 8 active Ground Stations (ISRO, NASA, ESA, JAXA), and 135+ 3D solar-winged satellites orbiting in real time—with zero screen clutter.
-- **Collapsible Side Clay Icon Dock:** All controls stay neatly tucked into 5 tactile icons on the left (`🛰️`, `📡`, `🌐`, `💬`, `⌨️`). Click any icon to open its drawer, and click again (or press `Esc`) to close it.
+The enhancements use free, keyless services where network data is needed (Open-Meteo). The terminator and city-light texture are generated locally. The app has no build step or npm dependency; its base globe and satellite catalog still load their existing remote assets.
 
----
+## Quick Start
 
-## 🎙️ Voice AI Talking Commands (`🎙️ Talk [V]`)
+1. Clone or download this repository.
+2. From the project root, start a local static server:
 
-Click **`🎙️ Talk [V]`** at the bottom-left (or open the **`💬`** chat drawer to type) and speak naturally in **English or Hinglish**:
+   ```powershell
+   python -m http.server 8000
+   ```
 
-| Category | Voice / Chat Commands (Say or Type) | What ORBITA Does |
-| :--- | :--- | :--- |
-| **Greetings** | *"Hello Orbita"*, *"Hi"*, *"Kaise ho"* | Greets you and reports the total number of live satellites tracked |
-| **Filter Constellations** | *"Show all ISRO satellites"*, *"ISRO dikhao"*, *"Show Starlink"*, *"Show GPS"*, *"Show all satellites"* | Filters satellites both in the drawer list and on the 3D globe |
-| **Track Satellites** | *"Track ISS"*, *"Track NavIC"*, *"Track Cartosat"*, *"Track Oceansat"*, or say any satellite name | Locks onto the satellite and highlights its 90-minute orbit trajectory |
-| **Live Location** | *"Where is ISS?"*, *"ISS kahan hai?"*, *"Which country is it over?"* | Speaks the exact country or ocean currently overhead and its speed |
-| **Mission Details** | *"What does it do?"*, *"Satellite details"*, *"Ye satellite kya karta hai?"* | Explains the operating agency and payload capabilities |
-| **`VIEW MAX` & Camera** | *"View Max"*, *"Inspect"*, *"Close up"*, *"Exit"* | Flies camera up close to the 3D satellite and opens its intelligence dossier |
-| **Navigation & Lock** | *"Focus on India"*, *"India dikhao"*, *"Next satellite"*, *"Lock orbit"*, *"Unlock orbit"* | Centers the globe on India, cycles targets, or freezes/resumes rotation |
-| **Live OSINT Layers** | *"Show earthquakes"*, *"Bhukamp dikhao"*, *"Show flights"* | Overlays live USGS M4.5+ earthquakes or India sector air traffic |
+3. Open [http://localhost:8000](http://localhost:8000) in a modern browser.
 
----
+Alternatively, open the folder in VS Code and use the **Live Server** extension. ORBITA is a static site: there is no package installation or build command. Browser microphone and location permissions may require `localhost` or HTTPS.
 
-## 🧭 Step-by-Step User Guide
+## Hinglish & Voice Command Examples
 
-1. **Filter & Search Satellites (`🛰️` Icon):**
-   - Click the top **`🛰️`** icon on the left dock and use the **`ALL`**, **`ISRO`**, **`STARLINK`**, or **`GPS`** tabs to filter constellations, or search by satellite name / NORAD ID.
-2. **Select a Satellite & Check Live Location:**
-   - Click any 3D satellite directly on the globe (or from the list) to view its **Overhead Country/Ocean**, **Altitude (km)**, **Velocity (km/s)**, **Coordinates**, and active **Ground Station RF Link**.
-3. **3D Close-Up Inspection (`VIEW MAX`):**
-   - Click **`⛶ VIEW MAX (3D INSPECT)`** or press **`M`** to zoom right beside the spacecraft in orbit and read its complete technical dossier.
+Use the bottom **Talk** control to speak or type a command. Speech recognition and speech synthesis availability depends on the browser and operating system.
 
----
+| Say or type | Result |
+| --- | --- |
+| `ISS kahan hai?` / `Track Cartosat` | Focus a satellite and read its current telemetry. |
+| `Mangal grah dikhao` / `Voyager 1 dikhao` | Switch to Solar System mode and focus a body or probe. |
+| `Raipur ka mausam kaisa hai?` | Fetch live weather and focus the weather location. |
+| `ISS ke neeche weather batao` | Read weather at the current sub-satellite point. |
+| `ISS Raipur ke upar kab aayega?` / `next pass Delhi` | Predict upcoming SGP4 passes for the observer location. |
+| `badal dikhao` / `clouds band karo` | Toggle the weather cloud layer. |
+| `city lights on karo` / `day night band karo` | Toggle the solar terminator and city-light overlay. |
+| `Earth orbit me wapas jao` | Return from Solar System mode to Earth tracking. |
 
-## ⌨️ Keyboard & Mouse Shortcuts
+## Modular Architecture
 
-- **360° Rotate Earth:** `W` `A` `S` `D` / Arrow Keys / Mouse Drag
-- **Zoom In / Out:** `+` / `-` / Mouse Scroll
-- **Quick Satellites:** `1` (ISS), `2` (NavIC), `3` (Cartosat-3), `4` (EOS-06)
-- **Cycle Targets:** `N` (Next) / `P` (Previous) / Click 3D Satellite
-- **Focus India:** `I` | **`VIEW MAX`:** `M` | **Voice AI:** `V` | **Lock Orbit:** `Space`
+| File | Responsibility |
+| --- | --- |
+| `index.html` | Application HUD, drawers, dossiers, and ordered script loading. |
+| `app.js` | Three.js scene, Earth Orbit SGP4 propagation, selection, camera, and module bridges. |
+| `satellite-models.js` | Shared Three.js r128 spacecraft model factory. |
+| `satellite-inspector.js` | Satellite dossier, engine callouts, photo/ground imagery, and telemetry presentation. |
+| `solar-system.js` | Procedural Solar System scene, body data, orbits, and body dossiers. |
+| `orbit-visualizer.js` | Selected-orbit, constellation, altitude-shell, and off visualization modes. |
+| `hinglish-voice.js` | Voice recognition, text command routing, Hinglish responses, and speech synthesis. |
+| `mobile-ux.js` | Mobile sheet gestures, viewport/keyboard handling, and compact HUD coordination. |
+| `weather-engine.js` | Open-Meteo lookup/cache, weather UI, 3D cloud/pin overlays, and weather voice queries. |
+| `orbital-enhancements.js` | Subsolar-point shader, procedural city lights, and SGP4 pass prediction. |
+| `style.css` | Shared desktop HUD, drawers, dossiers, and visual design. |
+| `mobile.css` | Responsive mobile HUD, touch targets, safe areas, and swipe-sheet layout. |
 
----
+## Development Notes
 
-## 📁 Project Files
+- Keep the app dependency-free and static; do not add a build step for ordinary feature work.
+- Use the Three.js **r128** API already loaded by `index.html`. Avoid newer APIs unless the project deliberately upgrades its pinned runtime.
+- Keep features in focused modules and connect them through the `window.ORBITA_*` bridges rather than expanding `app.js` unnecessarily.
+- Prefer procedural or bundled assets for offline-friendly presentation. External APIs must be free, keyless, CORS-compatible, and fail gracefully.
+- Preserve the catalog and module boundaries; do not edit protected modules to implement unrelated features.
 
-```text
-ORBITA_Project/
-├── index.html      # Modular HUD & collapsible Clay drawer layout
-├── style.css       # Matte dark Claymorphism & deep space styling
-├── app.js          # Three.js globe, SGP4 orbital mechanics, Voice AI & OSINT
-├── logo.svg        # Custom vector emblem & browser favicon
-├── vercel.json     # Vercel production routing configuration
-└── README.md       # Project documentation, voice commands & user guide
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup details and the pull-request checklist. ORBITA is licensed under the [MIT License](LICENSE).

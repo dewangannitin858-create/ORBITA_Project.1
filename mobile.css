@@ -1,5 +1,6 @@
 @media (max-width: 767px) {
     html, body { width: 100%; height: 100dvh; min-height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+
     #canvas-container canvas { touch-action: none; }
     body { padding: 0; }
     .mode-switcher {
@@ -466,4 +467,47 @@
         #drawer-weather .weather-layer-toggles { grid-template-columns: 1fr; }
         .satellite-weather-strip { margin: 6px 0; }
         .satellite-weather-value { font-size: 8px; }
+}
+
+@media (max-width: 767px) {
+    body.mobile-sheet-open #pass-mobile-floating:not([hidden]) {
+        position: fixed;
+        right: 12px;
+        z-index: 53;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 88px;
+        min-height: 42px;
+        padding: 8px 11px;
+        border: 1px solid rgba(200, 138, 101, .42);
+        border-radius: 14px;
+        color: var(--sand);
+        background: var(--clay-bg);
+        box-shadow: var(--clay-shadow);
+        font: inherit;
+        font-size: 10px;
+        font-weight: 800;
+    }
+    body.mobile-sheet-open:not(.mobile-sheet-peek):not(.mobile-sheet-expanded) #pass-mobile-floating { bottom: calc(36dvh + 12px + env(safe-area-inset-bottom)); }
+    body.mobile-sheet-open.mobile-sheet-peek #pass-mobile-floating { bottom: calc(100px + env(safe-area-inset-bottom)); }
+    body.mobile-sheet-open.mobile-sheet-expanded #pass-mobile-floating { bottom: calc(78dvh + 12px + env(safe-area-inset-bottom)); }
+    body.solar-mode #pass-mobile-floating { display: none !important; }
+    #pass-mobile-floating[hidden] { display: none !important; }
+
+    #drawer-passes {
+        max-height: min(60dvh, 500px, calc(100dvh - 170px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+        padding: 12px;
+    }
+    body.mobile-sheet-open:not(.mobile-sheet-peek):not(.mobile-sheet-expanded) #drawer-passes {
+        max-height: calc(100dvh - 170px - 36dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
+    body.mobile-sheet-expanded #drawer-passes { display: none !important; }
+    .pass-city-search { grid-template-columns: minmax(0, 1fr) auto; gap: 5px; }
+    .pass-city-search input { font-size: 10px; }
+    .pass-city-search button, .pass-observer-actions button { padding-left: 7px; padding-right: 7px; font-size: 9px; }
+    .pass-quick-picks { gap: 4px; }
+    .pass-chip { min-height: 36px; padding: 5px 7px; }
+    .pass-result { min-height: 60px; padding: 8px; }
+    .pass-result-details { font-size: 8px; }
 }

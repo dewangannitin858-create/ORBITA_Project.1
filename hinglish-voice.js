@@ -267,6 +267,21 @@
         );
     }
 
+    function enhancementQuery(raw) {
+        if (!window.ORBITA_ENHANCE || typeof window.ORBITA_ENHANCE.handleVoiceQuery !== "function") {
+            return finish("Orbital enhancement", "Pass predictor abhi available nahi hai. Thodi der baad dobara try karein.", [], false);
+        }
+        let result;
+        try {
+            result = window.ORBITA_ENHANCE.handleVoiceQuery(raw);
+        } catch (error) {
+            return finish("Orbital enhancement", "Pass prediction process nahi ho paayi. Observer city check karke dobara try karein.", [], false);
+        }
+        return Promise.resolve(result).then(reply => {
+            return finish("Pass predictor / Day-Night", typeof reply === "string" ? reply : "Orbital enhancement update ho gaya hai.");
+        }, () => finish("Pass predictor / Day-Night", "Orbital enhancement abhi response nahi de paaya. Baad mein dobara try karein.", [], false));
+    }
+
     function weatherQuery(raw) {
         if (window.ORBITA_WEATHER && typeof window.ORBITA_WEATHER.handleVoiceQuery === "function") {
             let result;
@@ -291,6 +306,9 @@
     function handleCommand(raw) {
         const query = normalize(raw);
         if (!query) return false;
+
+        const enhancementIntent = /\bnext pass\b|\bpass (?:batao|dikhao|prediction)\b|\bkab (?:aayega|aayegi|dikhega|dikhegi)\b|\bmere upar kaunsa satellite\b|\bday night\b|\bcity lights\b|\braat ki lights\b/.test(query);
+        if (enhancementIntent) return enhancementQuery(raw);
 
         const weatherSatellite = hasAny(query, ["weather satellite", "weather satellites", "mausam satellite", "mausam satellites"])
             || hasAny(query, ["insat", "noaa"]);

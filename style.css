@@ -702,3 +702,167 @@ body, html { width: 100%; height: 100%; height: 100dvh; }
     color: var(--text);
     cursor: pointer;
 }
+
+body.inspecting-satellite #info-legend { display: none !important; }
+body.solar-mode #inspector-overlay, body.solar-mode #inspector-reopen { display: none !important; }
+#max-dossier {
+    left: auto;
+    right: 16px;
+    top: 76px;
+    bottom: 72px;
+    transform: none;
+    width: 350px;
+    max-width: 31vw;
+    max-height: none;
+    overflow-y: auto;
+    padding: 12px;
+    z-index: 32;
+    border-radius: 18px;
+}
+#max-dossier.visible { display: flex; flex-direction: column; }
+#max-dossier.panel-hidden { display: none; }
+.inspector-head { align-items: flex-start; flex-wrap: wrap; gap: 7px; }
+.inspector-head > span { flex: 1 1 calc(100% - 34px); min-width: 0; overflow-wrap: anywhere; }
+.inspector-controls { display: flex; flex-wrap: wrap; gap: 5px; width: 100%; }
+.inspector-pill, .inspector-mobile-controls button {
+    min-height: 28px;
+    padding: 6px 8px;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 9px;
+    background: rgba(255,255,255,.035);
+    color: var(--muted);
+    font: inherit;
+    font-size: 9px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.inspector-pill.active, .inspector-mobile-controls button.active {
+    border-color: rgba(127,163,141,.42);
+    color: var(--sage);
+    background: rgba(127,163,141,.1);
+}
+.dossier-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 9px; min-height: 0; }
+.dossier-grid { grid-template-columns: 1fr; gap: 4px; margin-bottom: 7px; }
+.dossier-grid > div { display: grid; grid-template-columns: 92px minmax(0,1fr); align-items: baseline; gap: 7px; }
+.dossier-grid b { font-size: 8px; }
+.dossier-grid span { min-width: 0; font-size: 9px; overflow-wrap: anywhere; }
+.dossier-payload { padding: 8px 9px; font-size: 10px; }
+.dossier-payload .info-badge { margin-bottom: 5px; }
+#inspector-capture-card[hidden] { display: none; }
+.cam-feed-card { padding: 8px; }
+.cam-header { font-size: 8px; gap: 5px; }
+.cam-header span:first-child { min-width: 0; }
+.cam-header span:last-child { white-space: nowrap; }
+.cam-viewport { height: 128px; cursor: zoom-in; }
+#nadir-cam-img { cursor: zoom-in; }
+.ground-view-stamp { min-height: 15px; margin-top: 5px; color: var(--muted); font-size: 8px; line-height: 1.35; }
+.ground-view-refresh {
+    align-self: flex-start;
+    margin-top: 5px;
+    padding: 6px 8px;
+    border: 1px solid rgba(123,150,176,.3);
+    border-radius: 8px;
+    background: rgba(123,150,176,.08);
+    color: var(--slate);
+    font-size: 8px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.ground-view-refresh[hidden] { display: none; }
+.real-photo-card.photo-unavailable { padding: 6px 8px; margin-top: 6px; }
+.real-photo-card.photo-unavailable .real-photo-open,
+.real-photo-card.photo-unavailable .real-photo-credit { display: none; }
+.real-photo-card.photo-unavailable .real-photo-heading { margin: 0; }
+.real-photo-card.photo-unavailable .real-photo-heading span:first-child { font-size: 8px; }
+#inspector-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    display: none;
+    pointer-events: none;
+}
+#inspector-overlay.inspector-active { display: block; }
+#inspector-overlay.labels-disabled { display: none; }
+#inspector-overlay svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.inspector-leader {
+    fill: none;
+    stroke: rgba(212,180,131,.86);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 3px rgba(212,180,131,.65));
+}
+.inspector-leader.selected { stroke: #8de1c1; stroke-width: 2.4; }
+.inspector-anchor {
+    fill: #f0c77e;
+    stroke: rgba(255,255,255,.9);
+    stroke-width: 1;
+    filter: drop-shadow(0 0 5px rgba(240,199,126,.95));
+}
+.inspector-anchor.selected { fill: #8de1c1; r: 5.5; }
+.inspector-label-layer { position: absolute; inset: 0; pointer-events: none; }
+.inspector-callout { position: absolute; z-index: 1; pointer-events: none; }
+.inspector-callout[hidden] { display: none; }
+.inspector-callout-pill {
+    display: block;
+    width: 100%;
+    min-height: 30px;
+    padding: 6px 9px;
+    overflow: hidden;
+    border: 1px solid rgba(212,180,131,.42);
+    border-radius: 10px;
+    background: rgba(17,20,27,.94);
+    box-shadow: 0 5px 16px rgba(0,0,0,.62), 0 0 10px rgba(212,180,131,.08);
+    color: #f0d7a7;
+    font: inherit;
+    font-size: 9px;
+    font-weight: 800;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+}
+.inspector-callout.selected .inspector-callout-pill {
+    border-color: rgba(141,225,193,.8);
+    color: #b7f4dc;
+    box-shadow: 0 0 14px rgba(141,225,193,.2);
+}
+.inspector-callout-toast {
+    margin-top: 3px;
+    padding: 5px 7px;
+    overflow: hidden;
+    border: 1px solid rgba(141,225,193,.25);
+    border-radius: 7px;
+    background: rgba(10,14,18,.94);
+    color: #c9ded6;
+    font-size: 8px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.inspector-callout-toast[hidden] { display: none; }
+#inspector-reopen {
+    position: fixed;
+    z-index: 33;
+    top: 84px;
+    right: 16px;
+    min-height: 36px;
+    padding: 8px 11px;
+    border: 1px solid rgba(200,138,101,.4);
+    border-radius: 11px;
+    background: var(--clay-bg);
+    box-shadow: var(--clay-shadow);
+    color: var(--sand);
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+}
+#inspector-reopen[hidden] { display: none; }
+.inspector-mobile-controls { display: none; }
+.sheet-inspector-details { display: grid; gap: 5px; margin-top: 8px; }
+.sheet-inspector-details div { display: grid; grid-template-columns: 54px minmax(0,1fr); gap: 7px; padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,.18); }
+.sheet-inspector-details b { color: var(--muted); font-size: 8px; }
+.sheet-inspector-details span { color: var(--text); font-size: 9px; line-height: 1.35; overflow-wrap: anywhere; }
+.inspector-mobile-controls button { min-height: 30px; }

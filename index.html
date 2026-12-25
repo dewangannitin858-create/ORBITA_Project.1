@@ -180,26 +180,35 @@
 
     <!-- VIEW MAX Deep Satellite & Overhead Camera Dossier -->
     <div id="max-dossier">
-        <div class="drawer-head">
+        <div class="drawer-head inspector-head">
             <span id="d-title" style="color:var(--terra);font-size:13px;">🛰️ ISS (ZARYA)</span>
+            <div class="inspector-controls">
+                <button type="button" class="inspector-pill" data-inspector-labels>Labels ON</button>
+                <button type="button" class="inspector-pill" data-inspector-hide>Hide Panel</button>
+                <button type="button" class="inspector-pill" data-ground-track>Ground Track ON</button>
+            </div>
             <button class="close-x" onclick="toggleViewMax(false)">✕</button>
         </div>
 
         <div class="dossier-body">
-            <!-- Left: Technical & Camera Specs -->
             <div>
                 <div class="dossier-grid">
                     <div><b>OVERHEAD:</b> <span id="d-country" style="color:var(--terra);">--</span></div>
+                    <div><b>NORAD:</b> <span id="d-norad">--</span></div>
                     <div><b>AGENCY:</b> <span id="d-agency">--</span></div>
+                    <div><b>ORBIT TYPE:</b> <span id="d-orbit-type">--</span></div>
                     <div><b>CAMERA / SENSOR:</b> <span id="d-camera" style="color:var(--sand);">--</span></div>
                     <div><b>RES / SWATH:</b> <span id="d-res">--</span></div>
-                    <div><b>ORBIT & ALT:</b> <span id="d-orbit">--</span></div>
+                    <div><b>ALTITUDE:</b> <span id="d-altitude">--</span></div>
+                    <div><b>VELOCITY:</b> <span id="d-velocity">--</span></div>
+                    <div><b>LAT / LON:</b> <span id="d-latlon">--</span></div>
                     <div><b>STATION LINK:</b> <span id="d-gs" style="color:var(--sage);">--</span></div>
+                    <div hidden><span id="d-orbit">--</span></div>
                 </div>
                 <div class="dossier-payload">
                     <div id="d-info-badge" class="info-badge full">FULL INFORMATION AVAILABLE</div>
                     <div id="d-no-info-alert" class="no-info-alert" role="alert">NO INFORMATION AVAILABLE</div>
-                    <b style="color:var(--sage);display:block;margin-bottom:3px;">IMAGING & MISSION CAPABILITIES</b>
+                    <b style="color:var(--sage);display:block;margin-bottom:3px;">MISSION</b>
                     <span id="d-details">--</span>
                 </div>
                 <section class="real-photo-card" aria-label="Real spacecraft photo">
@@ -212,16 +221,18 @@
                 </section>
             </div>
 
-            <!-- Right: Simulated Live Nadir Camera Feed -->
-            <div class="cam-feed-card">
+            <div id="capture-card-placeholder"></div>
+            <div class="cam-feed-card" id="inspector-capture-card">
                 <div class="cam-header">
-                    <span>📷 NADIR SENSOR FEED</span>
+                    <span id="ground-view-title">LIVE GROUND VIEW BELOW SATELLITE</span>
                     <span id="cam-coords-tag">--°, --°</span>
                 </div>
                 <div class="cam-viewport">
-                    <img id="nadir-cam-img" alt="Overhead Earth Imagery" crossorigin="anonymous">
+                    <img id="nadir-cam-img" alt="Overhead Earth Imagery">
                     <div class="cam-reticle"></div>
                 </div>
+                <div id="ground-view-stamp" class="ground-view-stamp">Waiting for satellite position…</div>
+                <button id="refresh-ground-view" class="ground-view-refresh" type="button">Refresh Ground View</button>
                 <div class="cam-modes">
                     <button class="cam-mode-btn active" onclick="setCamMode('optical', this)">Optical</button>
                     <button class="cam-mode-btn" onclick="setCamMode('thermal', this)">Weather IR</button>
@@ -240,23 +251,33 @@
             </div>
             <div class="sheet-actions">
                 <button id="sheet-follow" type="button" onclick="toggleSheetFollow()">Follow</button>
+                <button id="sheet-expand" type="button">Expand</button>
                 <button type="button" onclick="closeMobileSheet()">Close</button>
             </div>
         </div>
-        <div id="sheet-no-info" class="no-info-alert">NO INFORMATION AVAILABLE</div>
-        <div class="sheet-telemetry">
-            <span>ALT <b id="sheet-alt">-- KM</b></span>
-            <span>VEL <b id="sheet-vel">-- KM/S</b></span>
-            <span>POS <b id="sheet-coords">--</b></span>
+        <div class="inspector-mobile-controls">
+            <button type="button" data-inspector-labels>Labels ON</button>
+            <button type="button" data-inspector-hide>Hide Panel</button>
+            <button type="button" data-ground-track>Ground Track ON</button>
         </div>
-        <section class="real-photo-card" aria-label="Real spacecraft photo">
-            <div class="real-photo-heading"><span>REAL PHOTO</span><span id="photo-status-sheet">Resolving image…</span></div>
-            <button id="photo-open-sheet" class="real-photo-open" type="button" disabled>
-                <img id="photo-image-sheet" alt="" hidden>
-                <span id="photo-placeholder-sheet" class="photo-placeholder">Loading spacecraft image…</span>
-            </button>
-            <div id="photo-credit-sheet" class="real-photo-credit"></div>
-        </section>
+        <div class="sheet-content">
+            <div id="sheet-no-info" class="no-info-alert">NO INFORMATION AVAILABLE</div>
+            <div class="sheet-telemetry">
+                <span>ALT <b id="sheet-alt">-- KM</b></span>
+                <span>VEL <b id="sheet-vel">-- KM/S</b></span>
+                <span>POS <b id="sheet-coords">--</b></span>
+            </div>
+            <div id="sheet-inspector-details" class="sheet-inspector-details"></div>
+            <section class="real-photo-card" aria-label="Real spacecraft photo">
+                <div class="real-photo-heading"><span>REAL PHOTO</span><span id="photo-status-sheet">Resolving image…</span></div>
+                <button id="photo-open-sheet" class="real-photo-open" type="button" disabled>
+                    <img id="photo-image-sheet" alt="" hidden>
+                    <span id="photo-placeholder-sheet" class="photo-placeholder">Loading spacecraft image…</span>
+                </button>
+                <div id="photo-credit-sheet" class="real-photo-credit"></div>
+            </section>
+            <div id="mobile-capture-slot"></div>
+        </div>
     </aside>
 
     <div id="canvas-container"></div>
@@ -271,6 +292,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/satellite.js/5.0.0/satellite.min.js"></script>
     <script src="satellite-models.js"></script>
+    <script src="satellite-inspector.js"></script>
     <script src="solar-system.js"></script>
     <script src="app.js"></script>
 </body>

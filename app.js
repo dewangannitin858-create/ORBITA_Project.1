@@ -256,11 +256,37 @@ const CORE_TLES = [
         details: "Indian geostationary telecommunications satellite providing television broadcasting, ATM connectivity, and emergency communications.",
         l1: "1 45026U 20005A   26325.50000000 -.00000180  00000-0  00000-0 0  9992",
         l2: "2 45026   0.0420  83.0000 0002100 120.0000 240.0000  1.00272100 24501"
+    },
+    {
+        key: "HUBBLE", name: "HUBBLE SPACE TELESCOPE (HST)", tags: ["IMAGING"], badge: "TELESCOPE", color: 0x7b96b0,
+        camera: "Optical Space Telescope", res: "Wide-field astronomy imaging",
+        orbit: "Low Earth Orbit",
+        agency: "NASA / ESA",
+        details: "Orbital observatory capturing ultraviolet, visible, and near-infrared astronomical images.",
+        l1: "1 20580U 90037B   26358.91464485  .00003552  00000+0  10209-3 0  9998",
+        l2: "2 20580  28.4712 215.0933 0002366 102.3366 257.7496 15.32686760817844"
+    },
+    {
+        key: null, name: "CLASSIFIED OBJECT-UNKNOWN", tags: [], badge: "NO INFO", color: 0xf43f5e,
+        l1: "1 51123U 26001A   26325.50000000  .00002100  00000-0  12000-3 0  9990",
+        l2: "2 51123  75.0000 142.5000 0004500 090.0000 335.1000 15.2400000010000"
     }
 ];
 
 const satellites = [], clickableMeshes = [];
 let selectedSat = null, orbitLine = null, gsLinkLine = null;
+let groundTrackVisible = true;
+window.ORBITA_INSPECTOR.init({
+    camera,
+    renderer,
+    setGroundTrackVisible: visible => {
+        groundTrackVisible = visible;
+        if (orbitLine) orbitLine.visible = visible;
+    },
+    onLayoutChange: () => {
+        if (viewMaxActive && selectedSat) closeFrameDistance = computeCloseFrameDistance(selectedSat);
+    }
+});
 let activeCategory = "ALL";
 let activeInfoFilter = "ALL";
 
@@ -291,7 +317,7 @@ function classifyModelType(s) {
     const name = (s.name || "").toUpperCase();
     if (s.tags && s.tags.includes("STATION")) return "station";
     if (/HUBBLE|JWST|TELESCOPE|KEPLER/.test(name)) return "telescope";
-    if (/DEBRIS|R\/B|ROCKET BODY|CZ-|FENGYUN.*DEB/.test(name)) return "debris";
+    if (/DEBRIS|R\/B|ROCKET BODY|CLASSIFIED|UNKNOWN|OBJECT|CZ-|FENGYUN.*DEB/.test(name)) return "debris";
     return "satellite";
 }
 
@@ -313,7 +339,7 @@ function getFallbackMeta(s) {
             agency: "Meteorological Space Agency",
             camera: "Multispectral Cloud & IR Imager",
             res: "1–4 km | Wide Swath",
-            orbit: "Weather Orbit",
+            orbit: s.orbit || "Weather Orbit",
             details: "Captures real-time cloud formation, storm tracking, sea surface temperature, and atmospheric humidity imagery."
         };
     }
@@ -322,7 +348,7 @@ function getFallbackMeta(s) {
             agency: "Earth Observation Operator",
             camera: "High-Res Optical / Multispectral Cam",
             res: "0.5–10m | Land Mapping",
-            orbit: "Sun-Synchronous LEO",
+            orbit: s.orbit || "Sun-Synchronous LEO",
             details: "Photographs Earth's surface for topographic land mapping, agriculture monitoring, disaster response, and urban planning."
         };
     }
@@ -331,7 +357,7 @@ function getFallbackMeta(s) {
             agency: "SpaceX",
             camera: "Ka/Ku-Band Phased Array + Laser Link",
             res: "Broadband Relay",
-            orbit: "LEO (~550 km)",
+            orbit: s.orbit || "LEO (~550 km)",
             details: "Low-Earth-orbit broadband communications spacecraft delivering high-speed internet coverage."
         };
     }
@@ -340,7 +366,7 @@ function getFallbackMeta(s) {
             agency: "Global GNSS Constellation",
             camera: "L-Band Atomic Navigation Payload",
             res: "Global PNT Timing",
-            orbit: "MEO (~20,200 km)",
+            orbit: s.orbit || "MEO (~20,200 km)",
             details: "Broadcasts precision atomic-clock positioning and navigation signals worldwide."
         };
     }
@@ -348,7 +374,7 @@ function getFallbackMeta(s) {
         agency: "International Space Operator",
         camera: "Orbital Telemetry & Sensing Payload",
         res: "SGP4 Active",
-        orbit: "Low Earth Orbit",
+        orbit: s.orbit || "Low Earth Orbit",
         details: "Active orbital spacecraft tracked via NORAD Two-Line Element telemetry."
     };
 }
@@ -370,6 +396,7 @@ function addSat(name, l1, l2, tags = ["LEO"], badge = "LEO", color = 0x7b96b0, k
             agency: customMeta.agency || null,
             camera: customMeta.camera || null,
             res: customMeta.res || null,
+            orbit: customMeta.orbit || null,
             details: customMeta.details || null
         };
         satellites.push(obj);
@@ -382,6 +409,7 @@ CORE_TLES.forEach(s => {
     const o = addSat(s.name, s.l1, s.l2, s.tags, s.badge, s.color, s.key, true, s);
     if (s.key === "ISS") selectedSat = o;
 });
+if (selectedSat) window.ORBITA_INSPECTOR.onSatelliteSelected(selectedSat);
 
 function renderSatelliteList() {
     const listEl = document.getElementById("sat-list-container");
@@ -439,11 +467,11 @@ document.getElementById("sat-search").addEventListener("input", renderSatelliteL
             const res = await fetch("https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle");
             if (!res.ok) throw new Error("CelesTrak unavailable");
             const lines = (await res.text()).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-            for (let i = 0; i < lines.length - 2 && added < 125; i += 3) {
+            for (let i = 0; i < lines.length - 2 && added < 123; i += 3) {
                 if (lines[i + 1].startsWith("1 ") && lines[i + 2].startsWith("2 ")) {
                     const name = lines[i];
-                    if (satellites.some(existing => existing.name === name)) continue;
                     const norad = lines[i + 1].substring(2, 7).trim();
+                    if (satellites.some(existing => existing.name === name || existing.norad === norad)) continue;
                     if (norad === "25544" || norad === "48274") continue;
                     const tags = detectTags(name);
                     const badge = tags.includes("IMAGING") ? "LAND MAP" : (tags.includes("WEATHER") ? "WEATHER" : (tags.includes("ISRO") ? "ISRO" : tags[0]));
@@ -456,7 +484,7 @@ document.getElementById("sat-search").addEventListener("input", renderSatelliteL
     } catch (e) {}
 
     if (added < 40) {
-        const needed = 125 - added;
+        const needed = Math.max(0, 139 - satellites.length);
         for (let i = 0; i < needed; i++) {
             const id = String(51000 + i).padStart(5, '0');
             const inc = (18 + (i % 9) * 9.5).toFixed(4).padStart(8, ' ');
@@ -532,6 +560,7 @@ function latLonToTile(lat, lon, z) {
 }
 
 function updateNadirCameraFeed() {
+    if (window.ORBITA_INSPECTOR) return;
     if (!selectedSat || !viewMaxActive) return;
     document.getElementById("cam-coords-tag").innerText = `${selectedSat.lat.toFixed(1)}°, ${selectedSat.lon.toFixed(1)}°`;
     const zoomLevel = selectedSat.tags.includes("WEATHER") ? 5 : 7;
@@ -567,10 +596,15 @@ async function resolveCountry(lat, lon) {
     if (Date.now() - lastGeo < 3500) return;
     lastGeo = Date.now();
     try {
-        const d = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`)).json();
-        if (d.countryName) overheadText = d.countryName.toUpperCase();
-        else if (d.localityInfo?.informative?.[0]) overheadText = d.localityInfo.informative[0].name.toUpperCase();
-    } catch (e) {}
+        const response = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&lang=en`);
+        if (!response.ok) throw new Error("Reverse geocoder returned " + response.status);
+        const result = await response.json();
+        const properties = result.features?.[0]?.properties;
+        if (properties?.country) overheadText = properties.country.toUpperCase();
+        else if (properties?.city || properties?.name) overheadText = (properties.city || properties.name).toUpperCase();
+    } catch (e) {
+        console.warn("Reverse geocoding unavailable; retaining fallback region.", e);
+    }
     updateHUD();
 }
 
@@ -587,6 +621,7 @@ function drawOrbitPath(s) {
     }
     if (pts.length > 2) {
         orbitLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: s.color, transparent: true, opacity: 0.8 }));
+        orbitLine.visible = groundTrackVisible;
         earthGroup.add(orbitLine);
     }
 }
@@ -608,6 +643,8 @@ function updateGSLink() {
 function selectSatellite(s) {
     if (!s) return;
     selectedSat = s;
+    window.ORBITA_INSPECTOR.onSatelliteSelected(s);
+    if (viewMaxActive) closeFrameDistance = computeCloseFrameDistance(s);
     lastTileKey = "";
     renderSatelliteList();
     lastGeo = 0; resolveCountry(s.lat, s.lon); drawOrbitPath(s); updateHUD();
@@ -621,6 +658,36 @@ function focusLatLon(lat, lon, z = 10.2) {
 function focusOnIndia() { focusLatLon(21.25, 81.62, 10.2); }
 
 let viewMaxActive = false;
+let closeFrameDistance = 3;
+function computeCloseFrameDistance(s) {
+    if (document.body.classList.contains("solar-mode")) return closeFrameDistance;
+    const visual = s && s.mesh && s.mesh.userData.visual;
+    if (!visual) return 3;
+    const bounds = new THREE.Box3().setFromObject(visual);
+    const radius = bounds.getBoundingSphere(new THREE.Sphere()).radius;
+    const width = renderer.domElement.clientWidth || window.innerWidth;
+    const height = renderer.domElement.clientHeight || window.innerHeight;
+    const mobile = window.matchMedia("(max-width: 767px)").matches;
+    let visibleWidth = width;
+    let visibleHeight = height;
+    if (!mobile) {
+        const panel = document.getElementById("max-dossier");
+        if (panel && panel.classList.contains("visible") && !panel.classList.contains("panel-hidden")) {
+            visibleWidth = panel.getBoundingClientRect().left;
+        }
+    } else {
+        const sheet = document.getElementById("mobile-info-sheet");
+        if (sheet && sheet.classList.contains("open")) visibleHeight = sheet.getBoundingClientRect().top;
+    }
+    const verticalTan = Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5);
+    const horizontalTan = verticalTan * camera.aspect;
+    const margin = 0.5;
+    return Math.max(
+        2.8,
+        radius / (verticalTan * Math.max(0.4, visibleHeight / height) * margin),
+        radius / (horizontalTan * Math.max(0.4, visibleWidth / width) * margin)
+    );
+}
 function toggleViewMax(force = null) {
     viewMaxActive = force !== null ? force : !viewMaxActive;
     document.getElementById("view-max-btn").classList.toggle("active", viewMaxActive);
@@ -630,17 +697,24 @@ function toggleViewMax(force = null) {
         const modeBtns = document.querySelectorAll(".cam-mode-btn");
         setCamMode(defaultMode, defaultMode === "thermal" ? modeBtns[1] : modeBtns[0]);
         updateNadirCameraFeed();
+        if (window.matchMedia("(max-width: 767px)").matches) openMobileSheet();
+        closeFrameDistance = computeCloseFrameDistance(selectedSat);
     }
+    window.ORBITA_INSPECTOR.setInspecting(viewMaxActive, selectedSat);
     updateHUD();
 }
 
 let sheetFollowActive = false;
 function openMobileSheet() {
     const sheet = document.getElementById("mobile-info-sheet");
-    if (sheet) sheet.classList.add("open");
+    if (sheet) {
+        sheet.classList.add("open");
+        sheet.classList.remove("inspector-collapsed");
+    }
 }
 function closeMobileSheet() {
     const sheet = document.getElementById("mobile-info-sheet");
+    if (viewMaxActive) toggleViewMax(false);
     if (sheet) sheet.classList.remove("open");
 }
 function toggleSheetFollow() {
@@ -655,6 +729,7 @@ function toggleSheetFollow() {
         targetRotX = (selectedSat.lat * Math.PI) / 180;
         targetZoom = 10.5;
     }
+    window.ORBITA_INSPECTOR.onSatelliteFocused(selectedSat, sheetFollowActive);
 }
 
 let activePhotoKey = "";
@@ -715,6 +790,10 @@ function showPhotoResult(sat, data, card, allowSearchFallback) {
 }
 
 function updateRealPhoto(sat) {
+    if (window.ORBITA_INSPECTOR) {
+        window.ORBITA_INSPECTOR.updatePhoto(sat);
+        return;
+    }
     const key = sat.name + ":" + sat.infoStatus;
     if (activePhotoKey === key) return;
     activePhotoKey = key;
@@ -824,6 +903,7 @@ function updateHUD() {
         document.getElementById("d-details").innerText = detailText;
         updateNadirCameraFeed();
     }
+    window.ORBITA_INSPECTOR.updateTelemetry(selectedSat, overheadText, fb);
 }
 
 function propagate() {
@@ -1160,11 +1240,19 @@ function animate() {
 
     if (viewMaxActive && selectedSat) {
         selectedSat.mesh.getWorldPosition(tmpPos);
-        const closeCam = tmpPos.clone().add(tmpPos.clone().normalize().multiplyScalar(2.2)).add(new THREE.Vector3(0.32, 0.25, 0.32));
-        camera.position.lerp(closeCam, 0.1); camera.lookAt(tmpPos);
+        const closeCam = tmpPos.clone().add(tmpPos.clone().normalize().multiplyScalar(closeFrameDistance)).add(new THREE.Vector3(0.32, 0.25, 0.32));
+        const frame = window.ORBITA_INSPECTOR.getCameraFrame(
+            camera,
+            closeCam,
+            tmpPos,
+            renderer.domElement
+        );
+        camera.position.lerp(frame.position, 0.1);
+        camera.lookAt(frame.target);
     } else {
         camera.position.lerp(new THREE.Vector3(0, 1.2, targetZoom), 0.1); camera.lookAt(0, 0, 0);
     }
+    window.ORBITA_INSPECTOR.render();
     renderer.render(scene, camera);
 }
 animate();
@@ -1172,4 +1260,7 @@ window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    if (viewMaxActive && selectedSat && orbitaMode === "earth") {
+        closeFrameDistance = computeCloseFrameDistance(selectedSat);
+    }
 });

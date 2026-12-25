@@ -175,12 +175,12 @@
         const id = (n.match(/\b\d{5}\b/) || [])[0];
         if (id === "25544" || /\bISS\b|ZARYA|INTERNATIONAL SPACE STATION/.test(n)) return "iss";
         if (id === "48274" || /TIANGONG|CSS STATION/.test(n)) return "tiangong";
-        if (/DEBRIS|R\/B|ROCKET BODY|CZ-|FENGYUN.*DEB/.test(n)) return "debris";
+        if (/HUBBLE|JWST|TELESCOPE|KEPLER/.test(n)) return "telescope";
+        if (/DEBRIS|R\/B|ROCKET BODY|CLASSIFIED|UNKNOWN|OBJECT|CZ-|FENGYUN.*DEB/.test(n)) return "debris";
         if (/STARLINK/.test(n)) return "starlink";
         if (/GPS|NAVSTAR|GALILEO|GLONASS|BEIDOU|NAVIC|IRNSS/.test(n)) return "navigation";
         if (/INSAT|GSAT|GOES|NOAA|METEOSAT|HIMAWARI|FENGYUN/.test(n)) return "geo";
         if (/CARTOSAT|EOS|OCEANSAT|RESOURCESAT|RISAT|SENTINEL|LANDSAT|WORLDVIEW|PLEIADES/.test(n) || (tags || []).includes("IMAGING")) return "earth-observation";
-        if (/HUBBLE|JWST|TELESCOPE|KEPLER/.test(n)) return "telescope";
         if ((tags || []).includes("WEATHER")) return "geo";
         return "navigation";
     }

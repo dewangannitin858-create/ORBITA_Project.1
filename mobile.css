@@ -96,10 +96,11 @@
         position: fixed;
         left: 8px;
         right: 8px;
-        bottom: calc(-235px - env(safe-area-inset-bottom));
+        bottom: calc(-36dvh - env(safe-area-inset-bottom));
         z-index: 40;
-        min-height: 235px;
-        max-height: 45dvh;
+        height: 36dvh;
+        min-height: 0;
+        max-height: 36dvh;
         overflow-y: auto;
         border: 1px solid rgba(255,255,255,.09);
         border-bottom: 0;
@@ -111,12 +112,21 @@
         transition: bottom .22s ease;
     }
     #mobile-info-sheet.open { bottom: 0; }
+    #mobile-info-sheet.expanded { height: 70dvh; max-height: 70dvh; }
+    #mobile-info-sheet.inspector-collapsed {
+        height: 96px;
+        max-height: 96px;
+        overflow: hidden;
+    }
+    #mobile-info-sheet.inspector-collapsed .sheet-content { display: none; }
     .sheet-grabber {
         width: 42px;
         height: 4px;
         margin: 0 auto 8px;
         border-radius: 99px;
         background: rgba(255,255,255,.18);
+        touch-action: none;
+        cursor: ns-resize;
     }
     .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .sheet-head h2 { margin: 2px 0 8px; font-size: 14px; }
@@ -132,6 +142,16 @@
         font-weight: 800;
     }
     .sheet-actions button.active { color: #101217; background: var(--sage); }
+    .inspector-mobile-controls {
+        display: none;
+        gap: 5px;
+        margin: 0 0 7px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    body.inspecting-satellite .inspector-mobile-controls { display: flex; }
+    .inspector-mobile-controls::-webkit-scrollbar { display: none; }
+    .inspector-mobile-controls button { flex: 0 0 auto; padding: 6px 8px; }
     .sheet-telemetry {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -150,4 +170,9 @@
     .sheet-telemetry b { color: var(--text); }
     .real-photo-card { margin-top: 10px; }
     .real-photo-thumb { height: 112px; }
+    .cam-feed-card { margin-top: 9px; }
+    .cam-viewport { height: 115px; }
+    .ground-view-stamp { font-size: 8px; }
+    #inspector-overlay { z-index: 39; }
+    #inspector-reopen { display: none !important; }
 }

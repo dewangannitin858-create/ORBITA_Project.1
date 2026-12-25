@@ -278,16 +278,18 @@
     </div>
     <div id="voice-pill">
         <button id="mic-pill-btn" type="button" aria-label="Start voice command">🎙️ Talk [V]</button>
+        <button id="voice-mode-toggle" class="voice-mode-toggle" type="button" aria-label="Reply language: AUTO" title="Cycle reply language">AUTO</button>
         <input id="voice-command-input" type="text" autocomplete="off" aria-label="Type a voice command"
             placeholder='Type or speak: "ISS kahan hai?", "Mangal grah dikhao", "LEO shells on karo"'>
         <button id="voice-send-btn" class="voice-icon-btn" type="button" aria-label="Send command" title="Send command">➤</button>
         <button id="voice-mute-btn" class="voice-icon-btn" type="button" aria-label="Mute voice replies" title="Mute voice replies">🔊</button>
         <button id="voice-help-btn" class="voice-icon-btn voice-help-button" type="button" aria-label="Quick commands" aria-expanded="false">?</button>
         <div id="voice-help-popover" class="voice-help-popover" hidden>
-            <div class="voice-help-head"><b>Try a command</b><span>Voice language</span></div>
+            <div class="voice-help-head"><b>Try a command</b><span>Reply language</span></div>
             <div class="voice-language-toggle">
-                <button type="button" data-voice-language="en-IN" class="active">EN-IN</button>
-                <button type="button" data-voice-language="hi-IN">HI-IN</button>
+                <button type="button" data-voice-mode="auto" class="active">AUTO</button>
+                <button type="button" data-voice-mode="hinglish">HINGLISH</button>
+                <button type="button" data-voice-mode="english">ENGLISH</button>
             </div>
             <div class="voice-example-chips">
                 <button type="button" data-voice-example="ISS abhi kahan hai">ISS kahan hai</button>

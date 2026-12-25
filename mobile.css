@@ -113,6 +113,7 @@
         border-radius: 14px;
     }
     #mic-pill-btn { padding: 8px 8px; font-size: 10px; }
+    #voice-mode-toggle { min-width: 46px; height: 34px; padding: 0 4px; font-size: 7px; }
     #voice-command-input { height: 34px; padding: 7px; font-size: 10px; }
     .voice-icon-btn { flex-basis: 30px; width: 30px; height: 32px; font-size: 13px; }
     .voice-response {
@@ -315,9 +316,10 @@
             gap: 4px;
             transition: bottom .2s ease, transform .2s ease;
         }
-        #mic-pill-btn, #voice-send-btn, #voice-mute-btn, #voice-help-btn { min-height: 40px; }
+        #mic-pill-btn, #voice-send-btn, #voice-mute-btn, #voice-help-btn, #voice-mode-toggle { min-height: 40px; }
         #mic-pill-btn { padding: 8px; font-size: 10px; }
-        #voice-command-input { min-width: 0; height: 40px; font-size: 12px; }
+        #voice-mode-toggle { min-width: 46px; padding: 0 4px; font-size: 7px; }
+        #voice-command-input { flex: 1 1 0; width: 0; min-width: 0; height: 40px; font-size: 12px; }
         .voice-icon-btn { flex-basis: 40px; width: 40px; height: 40px; font-size: 14px; }
         body.mobile-sheet-open:not(.mobile-voice-open) #voice-pill { visibility: hidden; pointer-events: none; transform: translateY(12px); }
         body.mobile-sheet-open.mobile-voice-open #voice-pill {

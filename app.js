@@ -101,9 +101,11 @@ GROUND_STATIONS.forEach(gs => {
     tower.position.copy(pos);
     tower.lookAt(pos.clone().multiplyScalar(2));
     earthGroup.add(tower);
+    gs.marker = tower;
 
     const row = document.createElement("div");
     row.className = "gs-item";
+    row.dataset.stationName = gs.name;
     row.innerHTML = `<span>${gs.name}</span><span style="color:var(--terra);font-weight:600;">${gs.agency}</span>`;
     row.onclick = () => { focusLatLon(gs.lat, gs.lon, 9.5); closeAllDrawers(); };
     gsListEl.appendChild(row);
@@ -1023,6 +1025,26 @@ window.ORBITA_APP = {
         infoStatus: selectedSat.infoStatus
     } : null,
     getGroundStations: () => GROUND_STATIONS.map(({ name, agency, lat, lon }) => ({ name, agency, lat, lon })),
+    focusGroundStation: query => {
+        const key = String(query || "").trim().toLowerCase();
+        const station = GROUND_STATIONS.find(item => item.name.toLowerCase() === key || item.name.toLowerCase().includes(key));
+        if (!station) return null;
+        setOrbitaMode("earth");
+        focusLatLon(station.lat, station.lon, 9.5);
+        closeAllDrawers();
+        GROUND_STATIONS.forEach(item => {
+            const ring = item.marker && item.marker.children[1];
+            if (ring) {
+                ring.material.color.setHex(item === station ? 0xf2c66d : item.agency === "ISRO" ? 0xc88a65 : 0x7b96b0);
+                ring.material.opacity = item === station ? 1 : 0.85;
+                item.marker.scale.setScalar(item === station ? 1.35 : 1);
+            }
+        });
+        document.querySelectorAll(".gs-item").forEach(row => {
+            row.classList.toggle("active", row.dataset.stationName === station.name);
+        });
+        return { name: station.name, agency: station.agency, latitude: station.lat, longitude: station.lon };
+    },
     getWeatherContext: () => ({ earthGroup, earthRadius: GLOBE_R }),
     getWeatherPosition: (lat, lon, altKm) => latLonAltToVector3(lat, lon, altKm),
     focusWeatherLocation: (lat, lon) => {
@@ -1079,6 +1101,20 @@ window.ORBITA_APP = {
         window.ORBITA_INSPECTOR.setLabelsEnabled(value);
     },
     getLabels: () => document.querySelector("[data-inspector-labels]")?.textContent === "Labels ON",
+    setGroundTrack: value => {
+        setOrbitaMode("earth");
+        window.ORBITA_INSPECTOR.setGroundTrack(value);
+        return Boolean(value);
+    },
+    getGroundTrack: () => groundTrackVisible,
+    openSatellitePhoto: () => {
+        setOrbitaMode("earth");
+        if (!viewMaxActive) toggleViewMax(true);
+        const buttonId = window.matchMedia("(max-width: 767px)").matches ? "photo-open-sheet" : "photo-open-max";
+        const button = document.getElementById(buttonId);
+        if (button && !button.disabled) button.click();
+        return Boolean(button);
+    },
     setInspectorPanelHidden: value => {
         setOrbitaMode("earth");
         if (!viewMaxActive) toggleViewMax(true);

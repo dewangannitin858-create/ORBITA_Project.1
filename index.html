@@ -187,9 +187,37 @@
     </div>
 
     <!-- Compact Floating Voice Pill -->
+    <div id="voice-response" class="voice-response" role="status" aria-live="polite" hidden>
+        <button id="voice-response-close" class="voice-response-close" type="button" aria-label="Dismiss response">✕</button>
+        <div class="voice-response-head">
+            <span id="voice-understood"></span>
+            <span id="voice-speaking-wave" class="voice-speaking-wave" aria-label="Speaking" hidden><i></i><i></i><i></i><i></i></span>
+        </div>
+        <p id="voice-reply"></p>
+        <div id="voice-suggestions" class="voice-suggestions"></div>
+    </div>
     <div id="voice-pill">
-        <button id="mic-pill-btn" onclick="startVoiceListening()">🎙️ Talk [V]</button>
-        <span id="voice-subtitle">Try: "Show weather satellites" or "Show land mapping satellites"</span>
+        <button id="mic-pill-btn" type="button" aria-label="Start voice command">🎙️ Talk [V]</button>
+        <input id="voice-command-input" type="text" autocomplete="off" aria-label="Type a voice command"
+            placeholder='Type or speak: "ISS kahan hai?", "Mangal grah dikhao", "LEO shells on karo"'>
+        <button id="voice-send-btn" class="voice-icon-btn" type="button" aria-label="Send command" title="Send command">➤</button>
+        <button id="voice-mute-btn" class="voice-icon-btn" type="button" aria-label="Mute voice replies" title="Mute voice replies">🔊</button>
+        <button id="voice-help-btn" class="voice-icon-btn voice-help-button" type="button" aria-label="Quick commands" aria-expanded="false">?</button>
+        <div id="voice-help-popover" class="voice-help-popover" hidden>
+            <div class="voice-help-head"><b>Try a command</b><span>Voice language</span></div>
+            <div class="voice-language-toggle">
+                <button type="button" data-voice-language="en-IN" class="active">EN-IN</button>
+                <button type="button" data-voice-language="hi-IN">HI-IN</button>
+            </div>
+            <div class="voice-example-chips">
+                <button type="button" data-voice-example="ISS abhi kahan hai">ISS kahan hai</button>
+                <button type="button" data-voice-example="Mangal grah dikhao">Mangal grah dikhao</button>
+                <button type="button" data-voice-example="Voyager 1 dikhao">Voyager 1 dikhao</button>
+                <button type="button" data-voice-example="LEO MEO GEO shells dikhao">LEO / MEO / GEO shells</button>
+                <button type="button" data-voice-example="Sirf space stations dikhao">Space stations</button>
+                <button type="button" data-voice-example="Raipur ka mausam kaisa hai">Mausam batao</button>
+            </div>
+        </div>
     </div>
 
     <!-- VIEW MAX Deep Satellite & Overhead Camera Dossier -->
@@ -309,6 +337,7 @@
     <script src="satellite-inspector.js"></script>
     <script src="solar-system.js"></script>
     <script src="orbit-visualizer.js"></script>
+    <script src="hinglish-voice.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

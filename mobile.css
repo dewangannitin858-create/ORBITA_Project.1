@@ -99,7 +99,30 @@
     .sat-scroll { max-height: min(210px, 29dvh); }
     .gs-scroll { max-height: 35dvh; }
 
-    #voice-pill { display: none; }
+    #voice-pill {
+        left: 8px;
+        right: 8px;
+        bottom: calc(8px + env(safe-area-inset-bottom));
+        width: auto;
+        gap: 4px;
+        padding: 5px;
+        border-radius: 14px;
+    }
+    #mic-pill-btn { padding: 8px 8px; font-size: 10px; }
+    #voice-command-input { height: 34px; padding: 7px; font-size: 10px; }
+    .voice-icon-btn { flex-basis: 30px; width: 30px; height: 32px; font-size: 13px; }
+    .voice-response {
+        left: 8px;
+        bottom: calc(62px + env(safe-area-inset-bottom));
+        width: calc(100vw - 16px);
+    }
+    .voice-sheet-open #voice-pill { bottom: calc(36dvh + 8px + env(safe-area-inset-bottom)); }
+    .voice-sheet-expanded #voice-pill { bottom: calc(70dvh + 8px + env(safe-area-inset-bottom)); }
+    .voice-sheet-collapsed #voice-pill { bottom: calc(104px + env(safe-area-inset-bottom)); }
+    .voice-sheet-open .voice-response { bottom: calc(36dvh + 64px + env(safe-area-inset-bottom)); }
+    .voice-sheet-expanded .voice-response { bottom: calc(70dvh + 64px + env(safe-area-inset-bottom)); }
+    .voice-sheet-collapsed .voice-response { bottom: calc(160px + env(safe-area-inset-bottom)); }
+    .voice-help-popover { width: min(390px, calc(100vw - 16px)); max-height: 52dvh; overflow-y: auto; }
     #max-dossier { display: none !important; }
 
     #mobile-info-sheet {

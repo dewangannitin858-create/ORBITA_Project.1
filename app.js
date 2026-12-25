@@ -963,162 +963,95 @@ function propagate() {
 }
 propagate(); setInterval(propagate, 1000); setInterval(() => { if (selectedSat) drawOrbitPath(selectedSat); }, 15000);
 
-// 8. Conversational Voice AI
-let cachedVoices = [];
-function loadVoices() { if ("speechSynthesis" in window) cachedVoices = window.speechSynthesis.getVoices(); }
-loadVoices();
-if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = loadVoices;
-
-function orbitaSpeak(text) {
-    document.getElementById("voice-subtitle").innerText = text;
-    document.getElementById("voice-chat-box").innerHTML = `<b style="color:var(--sage);">ORBITA:</b> ${text}`;
-    if (!("speechSynthesis" in window)) return;
-    try {
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.resume();
-        const u = new SpeechSynthesisUtterance(text);
-        if (!cachedVoices.length) cachedVoices = window.speechSynthesis.getVoices();
-        const preferred = cachedVoices.find(v => v.lang.includes("en-IN")) || cachedVoices.find(v => v.lang.includes("en"));
-        if (preferred) u.voice = preferred;
-        u.rate = 1.02; u.pitch = 0.96; u.volume = 1.0;
-        window.speechSynthesis.speak(u);
-    } catch (e) {}
-}
-
-function processVoiceQuery(raw) {
-    const q = raw.toLowerCase().trim();
-    if (!q) return;
-
-    if (q.includes("weather") || q.includes("mausam") || q.includes("cyclone")) {
+// 8. Hinglish Voice AI bridge
+window.ORBITA_APP = {
+    getMode: () => orbitaMode,
+    setMode: mode => setOrbitaMode(mode),
+    getSatellites: () => satellites,
+    getSelectedTelemetry: () => selectedSat ? {
+        name: selectedSat.name,
+        norad: selectedSat.norad,
+        altitude: selectedSat.alt,
+        velocity: selectedSat.vel,
+        latitude: selectedSat.lat,
+        longitude: selectedSat.lon,
+        region: overheadText,
+        camera: selectedSat.camera || getFallbackMeta(selectedSat).camera,
+        details: selectedSat.details || getFallbackMeta(selectedSat).details,
+        tags: selectedSat.tags.slice(),
+        infoStatus: selectedSat.infoStatus
+    } : null,
+    focusSatellite: query => {
+        const key = String(query || "").trim().toUpperCase();
+        if (!key) return null;
+        const sat = satellites.find(item => item.key === key || item.norad === key || item.name.toUpperCase().includes(key));
+        if (!sat) return null;
+        setOrbitaMode("earth");
+        selectSatellite(sat);
+        return sat;
+    },
+    getCounts: () => ({
+        satellites: satellites.length,
+        groundStations: GROUND_STATIONS.length,
+        solarBodies: window.ORBITA_SOLAR.getBodies().length
+    }),
+    setCategory: category => {
+        const indexes = { ALL: 0, ISRO: 1, IMAGING: 2, WEATHER: 3, STARLINK: 4, GPS: 5 };
+        const button = document.querySelectorAll(".cat-tab")[indexes[category]];
+        setOrbitaMode("earth");
+        setSatCategory(category, button);
+        return activeCategory;
+    },
+    setInfoFilter: status => {
+        const button = document.querySelector(`.info-filter[data-status="${status}"]`);
+        setOrbitaMode("earth");
+        setInfoFilter(status, button);
+        return activeInfoFilter;
+    },
+    focusSolarBody: id => {
+        setOrbitaMode("solar");
+        return window.ORBITA_SOLAR.focusBody(id);
+    },
+    getSolarBodies: () => window.ORBITA_SOLAR.getBodies(),
+    setOrbitMode: mode => window.ORBITA_ORBITS.setMode(mode),
+    setSolarOrbits: value => window.ORBITA_SOLAR.setOrbitsVisible(value),
+    setSpeed: value => {
+        window.ORBITA_SOLAR.setSpeed(value);
+        document.querySelectorAll("#solar-speed [data-speed]").forEach(button => {
+            button.classList.toggle("active", Number(button.dataset.speed) === value);
+        });
+    },
+    setViewMax: value => {
+        setOrbitaMode("earth");
+        toggleViewMax(value);
+        return viewMaxActive;
+    },
+    setLabels: value => {
+        setOrbitaMode("earth");
+        window.ORBITA_INSPECTOR.setLabelsEnabled(value);
+    },
+    getLabels: () => document.querySelector("[data-inspector-labels]")?.textContent === "Labels ON",
+    setInspectorPanelHidden: value => {
+        setOrbitaMode("earth");
+        if (!viewMaxActive) toggleViewMax(true);
+        const sheet = document.getElementById("mobile-info-sheet");
+        const panel = document.getElementById("max-dossier");
+        const hidden = window.matchMedia("(max-width: 767px)").matches
+            ? sheet.classList.contains("inspector-collapsed")
+            : panel.classList.contains("panel-hidden");
+        if (hidden !== Boolean(value)) document.querySelector("[data-inspector-hide]").click();
+        return Boolean(value);
+    },
+    focusIndia: () => focusOnIndia(),
+    setLocked: value => { isLocked = Boolean(value); },
+    setWeatherCategory: () => {
+        setOrbitaMode("earth");
         setSatCategory("WEATHER", document.querySelectorAll(".cat-tab")[3]);
-        toggleDrawer("drawer-sats", document.querySelectorAll(".dock-btn")[0]);
-        const wxSat = satellites.find(s => s.name.includes("INSAT-3DS")) || satellites.find(s => s.tags.includes("WEATHER"));
+        const wxSat = satellites.find(sat => sat.name.includes("INSAT-3DS")) || satellites.find(sat => sat.tags.includes("WEATHER"));
         if (wxSat) selectSatellite(wxSat);
-        orbitaSpeak("Showing weather and meteorological satellites including INSAT-3DS, NOAA-20, and Meteosat-9.");
-    } else if (q.includes("imaging") || q.includes("land") || q.includes("mapping") || q.includes("maping") || q.includes("camera")) {
-        setSatCategory("IMAGING", document.querySelectorAll(".cat-tab")[2]);
-        toggleDrawer("drawer-sats", document.querySelectorAll(".dock-btn")[0]);
-        const imgSat = satellites.find(s => s.name.includes("CARTOSAT")) || satellites.find(s => s.tags.includes("IMAGING"));
-        if (imgSat) selectSatellite(imgSat);
-        toggleViewMax(true);
-        orbitaSpeak("Showing land mapping and optical camera satellites. Opening View Max with live overhead sensor feed.");
-    } else if (q.includes("isro") && (q.includes("all") || q.includes("show") || q.includes("dikhao"))) {
-        setSatCategory("ISRO", document.querySelectorAll(".cat-tab")[1]);
-        toggleDrawer("drawer-sats", document.querySelectorAll(".dock-btn")[0]);
-        focusOnIndia();
-        const isroCount = satellites.filter(s => s.tags.includes("ISRO")).length;
-        orbitaSpeak(`Showing all ${isroCount} ISRO satellites including Cartosat-3, Resourcesat-2A, RISAT-2B, and INSAT-3DS.`);
-    } else if (q.includes("starlink")) {
-        setSatCategory("STARLINK", document.querySelectorAll(".cat-tab")[4]);
-        toggleDrawer("drawer-sats", document.querySelectorAll(".dock-btn")[0]);
-        orbitaSpeak("Filtering Starlink broadband constellation.");
-    } else if (q.includes("gps")) {
-        setSatCategory("GPS", document.querySelectorAll(".cat-tab")[5]);
-        toggleDrawer("drawer-sats", document.querySelectorAll(".dock-btn")[0]);
-        orbitaSpeak("Filtering Global Navigation GPS satellites.");
-    } else if (q.includes("all satellite") || q.includes("sab satellite") || q.includes("show all")) {
-        setSatCategory("ALL", document.querySelectorAll(".cat-tab")[0]);
-        orbitaSpeak(`Displaying all ${satellites.length} active satellites in orbit.`);
-    } else if (q.includes("hello") || q.includes("hi ") || q === "hi" || q.includes("kaise ho")) {
-        orbitaSpeak(`Hello Commander Nitin. Tracking ${satellites.length} satellites including land mapping and weather spacecraft.`);
-    } else if (q.includes("india") || q.includes("bharat")) {
-        focusOnIndia();
-        orbitaSpeak("Focusing orbital view on India sector. ISRO ground stations are active.");
-    } else if (q.includes("tiangong") || q.includes("css")) {
-        selectPreset("TIANGONG");
-        orbitaSpeak(`Tracking Tiangong China Space Station. Currently flying over ${overheadText}.`);
-    } else if (q.includes("iss") || q.includes("space station")) {
-        selectPreset("ISS");
-        orbitaSpeak(`Tracking International Space Station. Currently flying over ${overheadText}.`);
-    } else if (q.includes("cartosat")) {
-        selectPreset("CARTOSAT");
-        orbitaSpeak("Tracking ISRO Cartosat-3 with 0.25 meter ultra-high-resolution land mapping camera.");
-    } else if (q.includes("resourcesat")) {
-        const s = satellites.find(x => x.name.includes("RESOURCESAT"));
-        if (s) selectSatellite(s);
-        orbitaSpeak("Tracking ISRO Resourcesat-2A land and crop mapping satellite.");
-    } else if (q.includes("risat")) {
-        const s = satellites.find(x => x.name.includes("RISAT"));
-        if (s) selectSatellite(s);
-        orbitaSpeak("Tracking ISRO RISAT-2B all-weather X-band radar imaging satellite.");
-    } else if (q.includes("insat")) {
-        const s = satellites.find(x => x.name.includes("INSAT-3DS"));
-        if (s) selectSatellite(s);
-        orbitaSpeak("Tracking ISRO INSAT-3DS meteorological weather satellite.");
-    } else if (q.includes("view max") || q.includes("inspect") || q.includes("picture") || q.includes("photo")) {
-        toggleViewMax(true);
-        const fb = getFallbackMeta(selectedSat);
-        orbitaSpeak(`Opening View Max and overhead sensor feed for ${selectedSat.name}. ${selectedSat.details || fb.details}`);
-    } else if (q.includes("exit") || q.includes("normal") || q.includes("band")) {
-        toggleViewMax(false);
-        orbitaSpeak("Returning to full Earth view.");
-    } else if (q.includes("where") || q.includes("country") || q.includes("kahan")) {
-        orbitaSpeak(`${selectedSat.name} is currently overhead ${overheadText}, moving at ${selectedSat.vel.toFixed(2)} kilometers per second.`);
-    } else if (q.includes("what") || q.includes("detail") || q.includes("kya karta")) {
-        const fb = getFallbackMeta(selectedSat);
-        orbitaSpeak(`${selectedSat.name} carries ${selectedSat.camera || fb.camera}. ${selectedSat.details || fb.details}`);
-    } else if (q.includes("earthquake") || q.includes("quake")) {
-        toggleQuakes(true);
-        orbitaSpeak("Live global earthquake telemetry activated.");
-    } else if (q.includes("flight") || q.includes("aircraft")) {
-        toggleFlights(true);
-        orbitaSpeak("India sector aviation radar activated.");
-    } else if (q.includes("unlock") || q.includes("chalao")) {
-        isLocked = false;
-        orbitaSpeak("Earth rotation resumed.");
-    } else if (q.includes("lock") || q.includes("stop")) {
-        isLocked = true;
-        orbitaSpeak("Orbit rotation locked.");
-    } else if (q.includes("next")) {
-        selectSatellite(satellites[(satellites.indexOf(selectedSat) + 1) % satellites.length]);
-        orbitaSpeak(`Switched to ${selectedSat.name}.`);
-    } else {
-        const found = satellites.find(s => q.includes(s.name.toLowerCase()));
-        if (found) {
-            selectSatellite(found);
-            orbitaSpeak(`Locked onto ${found.name}, currently over ${overheadText}.`);
-        } else {
-            orbitaSpeak(`Try saying Show weather satellites, Show land mapping satellites, Track Cartosat, or View Max.`);
-        }
     }
-}
-
-const voiceTextInput = document.getElementById("voice-input");
-voiceTextInput.addEventListener("keydown", e => {
-    e.stopPropagation();
-    if (e.key === "Enter") {
-        processVoiceQuery(voiceTextInput.value);
-        voiceTextInput.value = "";
-    }
-});
-
-const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-let recognition = null, isListening = false;
-if (SpeechRec) {
-    recognition = new SpeechRec();
-    recognition.lang = "en-IN";
-    recognition.interimResults = false;
-    recognition.onstart = () => {
-        isListening = true;
-        const b = document.getElementById("mic-pill-btn");
-        b.classList.add("listening"); b.innerText = "Listening...";
-        document.getElementById("voice-subtitle").innerText = "Speak now (e.g. 'Show weather satellites' or 'Show land mapping')...";
-    };
-    recognition.onresult = e => processVoiceQuery(e.results[0][0].transcript);
-    recognition.onerror = e => { document.getElementById("voice-subtitle").innerText = `Mic error (${e.error}). Click 💬 icon to type.`; };
-    recognition.onend = () => {
-        isListening = false;
-        const b = document.getElementById("mic-pill-btn");
-        b.classList.remove("listening"); b.innerText = "🎙️ Talk [V]";
-    };
-}
-
-function startVoiceListening() {
-    if ("speechSynthesis" in window) window.speechSynthesis.resume();
-    if (!recognition) { orbitaSpeak("Voice mic not supported in this browser. Type in the chat icon."); return; }
-    if (isListening) { recognition.stop(); return; }
-    try { recognition.start(); } catch (e) {}
-}
+};
+window.ORBITA_VOICE.init(window.ORBITA_APP);
 
 // 9. Keyboard & Mouse Controls
 let isLocked = false;
@@ -1132,7 +1065,7 @@ window.addEventListener("keydown", e => {
     if (e.key === "3") selectPreset("CARTOSAT");
     if (e.key === "4") selectPreset("INSAT");
     if (e.key.toLowerCase() === "m") toggleViewMax();
-    if (e.key.toLowerCase() === "v") startVoiceListening();
+    if (e.key.toLowerCase() === "v") window.ORBITA_VOICE.toggleListening();
     if (e.key === "Escape") { closeAllDrawers(); if (viewMaxActive) toggleViewMax(false); }
     if (e.key.toLowerCase() === "i") focusOnIndia();
     if (e.key.toLowerCase() === "n") selectSatellite(satellites[(satellites.indexOf(selectedSat) + 1) % satellites.length]);

@@ -170,7 +170,7 @@ body {
 .shell-dot.meo { background: #f0b95b; box-shadow: 0 0 6px #f0b95b; }
 .shell-dot.geo { background: #a99aff; box-shadow: 0 0 6px #a99aff; }
 .solar-mode #station-focus-bar, .solar-mode #info-legend, .solar-mode #icon-dock,
-.solar-mode .clay-drawer, .solar-mode #voice-pill, .solar-mode #max-dossier,
+.solar-mode .clay-drawer, .solar-mode #max-dossier,
 .solar-mode #mobile-info-sheet, .solar-mode #mini-status, .solar-mode #earth-orbit-controls { display: none !important; }
 .solar-mode #solar-jump-bar, .solar-mode #solar-speed { display: flex; }
 .solar-dossier {
@@ -416,42 +416,138 @@ body {
 }
 .clay-toggle.active { color: var(--sage); border-color: rgba(127, 163, 141, 0.4); }
 
-/* Floating Voice Pill */
+/* Hinglish voice and typing command bar */
 #voice-pill {
     position: fixed;
     bottom: 16px;
     left: 16px;
-    z-index: 25;
+    z-index: 45;
     background: var(--clay-bg);
-    border-radius: 20px;
+    border-radius: 17px;
     border: 1px solid rgba(255, 255, 255, 0.06);
     box-shadow: var(--clay-shadow);
-    padding: 8px 14px;
+    padding: 7px;
     display: flex;
     align-items: center;
-    gap: 10px;
-    max-width: min(490px, 92vw);
+    gap: 6px;
+    width: min(720px, calc(100vw - 32px));
 }
 #mic-pill-btn {
+    flex: 0 0 auto;
     background: linear-gradient(145deg, #242934, #161920);
     border: 1px solid rgba(127, 163, 141, 0.35);
     box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.8);
     color: var(--sage);
     border-radius: 13px;
-    padding: 7px 12px;
-    font-size: 12px;
+    padding: 9px 11px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
 }
-#mic-pill-btn.listening { background: var(--terra); color: #101217; }
-#voice-subtitle {
-    font-size: 11.5px;
-    color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 310px;
+#mic-pill-btn.listening {
+    color: #f5fbff;
+    border-color: #42d4ec;
+    background: rgba(15, 146, 174, .38);
+    box-shadow: 0 0 0 3px rgba(66, 212, 236, .12), 0 0 16px rgba(66, 212, 236, .4);
+    animation: voice-listening-pulse 1.15s ease-in-out infinite;
+}
+#voice-pill.voice-error #mic-pill-btn {
+    color: #fff;
+    border-color: var(--danger);
+    background: rgba(196,109,109,.42);
+    box-shadow: 0 0 0 3px rgba(196,109,109,.12), 0 0 14px rgba(196,109,109,.35);
+}
+#voice-command-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 36px;
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 11px;
+    font-size: 11px;
+    user-select: text;
+}
+.voice-icon-btn {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 10px;
+    background: rgba(255,255,255,.045);
+    color: var(--sage);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.voice-icon-btn:hover, .voice-icon-btn.active { color: var(--sand); border-color: rgba(212,180,131,.4); }
+.voice-help-button { color: var(--muted); }
+.voice-help-popover {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 10px);
+    width: min(390px, calc(100vw - 32px));
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 15px;
+    background: var(--clay-bg);
+    box-shadow: var(--clay-shadow);
+}
+.voice-help-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 8px; }
+.voice-help-head b { color: var(--text); font-size: 11px; }
+.voice-help-head span { color: var(--muted); font-size: 9px; }
+.voice-language-toggle, .voice-example-chips, .voice-suggestions { display: flex; flex-wrap: wrap; gap: 5px; }
+.voice-language-toggle { margin-bottom: 8px; }
+.voice-language-toggle button, .voice-example-chips button, .voice-suggestion {
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 9px;
+    padding: 6px 8px;
+    background: rgba(255,255,255,.04);
+    color: var(--muted);
+    font: inherit;
+    font-size: 9px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.voice-language-toggle button.active, .voice-example-chips button:hover, .voice-suggestion:hover {
+    color: var(--sage);
+    border-color: rgba(127,163,141,.42);
+}
+.voice-response {
+    position: fixed;
+    left: 16px;
+    bottom: 78px;
+    z-index: 46;
+    width: min(460px, calc(100vw - 32px));
+    padding: 11px 38px 11px 13px;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 15px;
+    background: rgba(18,21,28,.96);
+    box-shadow: var(--clay-shadow);
+    backdrop-filter: blur(14px);
+}
+.voice-response[hidden], .voice-help-popover[hidden], .voice-speaking-wave[hidden] { display: none !important; }
+.voice-response-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--sage); font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .45px; }
+.voice-response p { margin: 5px 0 0; color: var(--text); font-size: 11px; line-height: 1.45; }
+.voice-response-close { position: absolute; top: 7px; right: 7px; width: 24px; height: 24px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+.voice-speaking-wave { display: inline-flex; height: 16px; align-items: center; gap: 2px; }
+.voice-speaking-wave i { display: block; width: 3px; height: 5px; border-radius: 4px; background: #42d4ec; animation: voice-wave .55s ease-in-out infinite alternate; }
+.voice-speaking-wave i:nth-child(2) { animation-delay: .12s; }
+.voice-speaking-wave i:nth-child(3) { animation-delay: .24s; }
+.voice-speaking-wave i:nth-child(4) { animation-delay: .36s; }
+.voice-suggestions { margin-top: 7px; }
+.voice-suggestion { color: var(--sand); }
+@keyframes voice-wave { to { height: 15px; } }
+@keyframes voice-listening-pulse {
+    50% { box-shadow: 0 0 0 5px rgba(66,212,236,.08), 0 0 22px rgba(66,212,236,.6); }
+}
+.voice-sheet-open #voice-pill { bottom: calc(36dvh + 8px); }
+.voice-sheet-expanded #voice-pill { bottom: calc(70dvh + 8px); }
+.voice-sheet-collapsed #voice-pill { bottom: 104px; }
+.voice-sheet-open .voice-response { bottom: calc(36dvh + 72px); }
+.voice-sheet-expanded .voice-response { bottom: calc(70dvh + 72px); }
+.voice-sheet-collapsed .voice-response { bottom: 168px; }
 }
 
 /* VIEW MAX Deep Dossier + Live Nadir Camera Feed */

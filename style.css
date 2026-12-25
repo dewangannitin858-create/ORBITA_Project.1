@@ -49,6 +49,118 @@ body {
 #mini-status b { color: var(--terra); }
 #clock { font-family: 'Courier New', monospace; color: var(--sage); }
 
+.mode-switcher, .solar-speed, .solar-jump-bar, .solar-dossier {
+    position: fixed;
+    z-index: 31;
+    background: var(--clay-bg);
+    border: 1px solid rgba(255,255,255,.07);
+    box-shadow: var(--clay-shadow);
+    backdrop-filter: blur(14px);
+}
+.mode-switcher {
+    top: 16px;
+    right: 16px;
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 14px;
+}
+.mode-button, .solar-jump-bar button, .solar-speed button {
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: rgba(255,255,255,.035);
+    color: var(--muted);
+    padding: 8px 11px;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.mode-button.active, .solar-jump-bar button:hover, .solar-jump-bar button.active, .solar-speed button.active {
+    color: var(--sand);
+    border-color: rgba(212,180,131,.42);
+    background: rgba(212,180,131,.12);
+}
+.solar-jump-bar {
+    display: none;
+    top: 82px;
+    left: calc(50% - 150px);
+    transform: translateX(-50%);
+    max-width: calc(100vw - 360px);
+    padding: 5px;
+    gap: 3px;
+    border-radius: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.solar-jump-bar::-webkit-scrollbar { display: none; }
+.solar-speed {
+    display: none;
+    top: 74px;
+    right: 16px;
+    align-items: center;
+    gap: 3px;
+    padding: 5px;
+    border-radius: 13px;
+}
+.solar-speed span {
+    padding: 0 5px;
+    color: var(--muted);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+.solar-speed button { padding: 7px 8px; font-size: 9px; }
+.solar-mode #station-focus-bar, .solar-mode #info-legend, .solar-mode #icon-dock,
+.solar-mode .clay-drawer, .solar-mode #voice-pill, .solar-mode #max-dossier,
+.solar-mode #mobile-info-sheet, .solar-mode #mini-status { display: none !important; }
+.solar-mode #solar-jump-bar, .solar-mode #solar-speed { display: flex; }
+.solar-dossier {
+    right: 18px;
+    bottom: 18px;
+    width: min(390px, calc(100vw - 36px));
+    max-height: min(75vh, 690px);
+    overflow-y: auto;
+    border-radius: 20px;
+    padding: 15px;
+}
+.solar-dossier[hidden] { display: none; }
+.solar-dossier-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.solar-dossier-head h2 { margin: 4px 0 12px; font-size: 19px; }
+.solar-type-badge {
+    display:inline-flex;
+    border-radius:7px;
+    padding:4px 8px;
+    color:var(--sand);
+    background:rgba(212,180,131,.1);
+    border:1px solid rgba(212,180,131,.28);
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:.45px;
+    text-transform:uppercase;
+}
+.solar-close {
+    width:27px;height:27px;border:0;border-radius:8px;
+    color:var(--muted);background:var(--clay-in);box-shadow:var(--clay-inset);cursor:pointer;
+}
+.solar-facts { display:grid; gap:7px; }
+.solar-facts div { display:flex; justify-content:space-between; gap:12px; padding:7px 9px; background:rgba(0,0,0,.2); border-radius:9px; }
+.solar-facts b { color:var(--muted);font-size:8.5px;letter-spacing:.25px; }
+.solar-facts span { text-align:right;font-size:10px; }
+.solar-overview { color:#d5d3cd;font-size:11px;line-height:1.55;margin:10px 1px; }
+.solar-photo-card { padding:8px;border-radius:12px;background:var(--clay-in);box-shadow:var(--clay-inset); }
+.solar-photo-title { margin-bottom:6px;color:var(--sand);font-size:8px;font-weight:800;letter-spacing:.7px; }
+.solar-photo-preview { height:105px;border-radius:8px;overflow:hidden;background:#070a0f;display:flex;align-items:center;justify-content:center; }
+.solar-photo-preview img { width:100%;height:100%;object-fit:cover; }
+.solar-photo-preview img[hidden] { display:none; }
+.solar-photo-preview span { padding:12px;color:var(--muted);font-size:10px;text-align:center; }
+.launch-earth-orbit {
+    width:100%;margin-top:9px;padding:10px;border:1px solid rgba(127,163,141,.4);border-radius:11px;
+    color:#b5dec1;background:rgba(127,163,141,.12);font-size:10px;font-weight:800;cursor:pointer;
+}
+.launch-earth-orbit[hidden] { display:none; }
+
 /* Left Vertical Clay Icon Rail */
 #icon-dock {
     position: fixed;

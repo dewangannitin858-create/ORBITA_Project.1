@@ -21,6 +21,8 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 document.getElementById('canvas-container').appendChild(renderer.domElement);
 camera.position.set(0, 1.2, 12.8);
+let orbitaMode = "earth";
+const earthCameraPosition = camera.position.clone();
 
 const starGeo = new THREE.BufferGeometry();
 const starPositions = new Float32Array(2200 * 3);
@@ -29,7 +31,8 @@ starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
 const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xc8c5be, size: 0.22, transparent: true, opacity: 0.6 }));
 scene.add(starField);
 
-scene.add(new THREE.AmbientLight(0xe6e4df, 1.3));
+const ambientLight = new THREE.AmbientLight(0xe6e4df, 1.3);
+scene.add(ambientLight);
 const sunLight = new THREE.DirectionalLight(0xfff8ee, 1.2);
 sunLight.position.set(12, 8, 15);
 scene.add(sunLight);
@@ -109,6 +112,32 @@ GROUND_STATIONS.forEach(gs => {
 let targetRotY = 3.29, targetRotX = 0.22, targetZoom = 12.8;
 earthGroup.rotation.set(targetRotX, targetRotY, 0);
 scene.add(earthGroup);
+window.ORBITA_SOLAR.init(scene, camera);
+function setOrbitaMode(mode) {
+    const nextMode = mode === "solar" ? "solar" : "earth";
+    if (nextMode === orbitaMode) return;
+    if (nextMode === "solar") {
+        earthCameraPosition.copy(camera.position);
+        orbitaMode = "solar";
+        earthGroup.visible = false;
+        ambientLight.intensity = 0.22;
+        sunLight.intensity = 0.08;
+        window.ORBITA_SOLAR.setMode("solar");
+    } else {
+        orbitaMode = "earth";
+        window.ORBITA_SOLAR.setMode("earth");
+        earthGroup.visible = true;
+        ambientLight.intensity = 1.3;
+        sunLight.intensity = 1.2;
+        camera.position.copy(earthCameraPosition);
+        camera.lookAt(0, 0, 0);
+        document.getElementById("solar-dossier").hidden = true;
+    }
+    document.body.classList.toggle("solar-mode", orbitaMode === "solar");
+    document.querySelectorAll(".mode-button").forEach(button => {
+        button.classList.toggle("active", button.dataset.mode === orbitaMode);
+    });
+}
 
 // 4. Shared procedural satellite models (Three.js r128).
 function createSatMesh(name, tags, infoStatus) {
@@ -406,20 +435,22 @@ document.getElementById("sat-search").addEventListener("input", renderSatelliteL
 (async () => {
     let added = 0;
     try {
-        const res = await fetch("https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle");
-        if (!res.ok) throw new Error("CelesTrak unavailable");
-        const lines = (await res.text()).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        for (let i = 0; i < lines.length - 2 && added < 125; i += 3) {
-            if (lines[i + 1].startsWith("1 ") && lines[i + 2].startsWith("2 ")) {
-                const name = lines[i];
-                if (satellites.some(existing => existing.name === name)) continue;
-                const norad = lines[i + 1].substring(2, 7).trim();
-                if (norad === "25544" || norad === "48274") continue;
-                const tags = detectTags(name);
-                const badge = tags.includes("IMAGING") ? "LAND MAP" : (tags.includes("WEATHER") ? "WEATHER" : (tags.includes("ISRO") ? "ISRO" : tags[0]));
-                const col = tags.includes("IMAGING") ? 0xd4b483 : (tags.includes("WEATHER") ? 0x7b96b0 : (tags.includes("ISRO") ? 0xc88a65 : 0x7fa38d));
-                addSat(name, lines[i + 1], lines[i + 2], tags, badge, col, null, tags.includes("ISRO"));
-                added++;
+        if (window.location.protocol !== "file:") {
+            const res = await fetch("https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle");
+            if (!res.ok) throw new Error("CelesTrak unavailable");
+            const lines = (await res.text()).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            for (let i = 0; i < lines.length - 2 && added < 125; i += 3) {
+                if (lines[i + 1].startsWith("1 ") && lines[i + 2].startsWith("2 ")) {
+                    const name = lines[i];
+                    if (satellites.some(existing => existing.name === name)) continue;
+                    const norad = lines[i + 1].substring(2, 7).trim();
+                    if (norad === "25544" || norad === "48274") continue;
+                    const tags = detectTags(name);
+                    const badge = tags.includes("IMAGING") ? "LAND MAP" : (tags.includes("WEATHER") ? "WEATHER" : (tags.includes("ISRO") ? "ISRO" : tags[0]));
+                    const col = tags.includes("IMAGING") ? 0xd4b483 : (tags.includes("WEATHER") ? 0x7b96b0 : (tags.includes("ISRO") ? 0xc88a65 : 0x7fa38d));
+                    addSat(name, lines[i + 1], lines[i + 2], tags, badge, col, null, tags.includes("ISRO"));
+                    added++;
+                }
             }
         }
     } catch (e) {}
@@ -447,7 +478,6 @@ document.getElementById("sat-search").addEventListener("input", renderSatelliteL
 
     document.getElementById("sat-count-title").innerText = `All Satellites (${satellites.length})`;
     renderSatelliteList();
-    propagate();
     if (selectedSat) drawOrbitPath(selectedSat);
 })();
 
@@ -1037,6 +1067,7 @@ canvas.addEventListener("pointerdown", e => {
     prevM = { x: e.clientX, y: e.clientY };
     canvas.dataset.pointerStartX = e.clientX;
     canvas.dataset.pointerStartY = e.clientY;
+    if (orbitaMode === "solar") window.ORBITA_SOLAR.pointerDown({ x: e.clientX, y: e.clientY });
     if (activePointers.size === 2) {
         const pts = Array.from(activePointers.values());
         pinchDistance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -1045,6 +1076,11 @@ canvas.addEventListener("pointerdown", e => {
 canvas.addEventListener("pointermove", e => {
     if (!activePointers.has(e.pointerId)) return;
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (orbitaMode === "solar") {
+        window.ORBITA_SOLAR.pointerMove({ x: e.clientX, y: e.clientY });
+        prevM = { x: e.clientX, y: e.clientY };
+        return;
+    }
     if (viewMaxActive) return;
     if (activePointers.size >= 2) {
         const pts = Array.from(activePointers.values());
@@ -1066,18 +1102,40 @@ canvas.addEventListener("pointerup", e => {
         dragging = false;
         pinchDistance = 0;
     }
+    if (orbitaMode === "solar") {
+        window.ORBITA_SOLAR.pointerUp();
+        if (moved < 8 && activePointers.size === 0) {
+            const hitBody = window.ORBITA_SOLAR.raycast(e.clientX, e.clientY, canvas);
+            if (hitBody) window.ORBITA_SOLAR.focusBody(hitBody.id);
+        }
+        return;
+    }
     if (moved < 8 && activePointers.size === 0) {
         const hitSat = raycastSatellite(e.clientX, e.clientY);
         if (hitSat) selectSatellite(hitSat);
     }
 });
 canvas.addEventListener("pointercancel", e => activePointers.delete(e.pointerId));
-canvas.addEventListener("wheel", e => { e.preventDefault(); if (!viewMaxActive) targetZoom = Math.max(6.0, Math.min(22.0, targetZoom + e.deltaY * 0.008)); }, { passive: false });
+canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    if (orbitaMode === "solar") window.ORBITA_SOLAR.wheel(e.deltaY);
+    else if (!viewMaxActive) targetZoom = Math.max(6.0, Math.min(22.0, targetZoom + e.deltaY * 0.008));
+}, { passive: false });
 setInterval(() => { document.getElementById("clock").innerText = "UTC " + new Date().toISOString().substr(11, 8); }, 1000);
 
 const tmpPos = new THREE.Vector3();
+let previousFrameTime = performance.now();
 function animate() {
     requestAnimationFrame(animate);
+    const now = performance.now();
+    const frameDelta = Math.min((now - previousFrameTime) / 1000, 0.05);
+    previousFrameTime = now;
+    if (orbitaMode === "solar") {
+        window.ORBITA_SOLAR.tick(frameDelta);
+        starField.rotation.y += 0.00008;
+        renderer.render(scene, camera);
+        return;
+    }
     let manual = false;
     if (!viewMaxActive) {
         if (keys["arrowleft"] || keys["a"]) { targetRotY -= 0.022; manual = true; }

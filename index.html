@@ -34,6 +34,55 @@
         </div>
     </div>
 
+    <div id="mode-switcher" class="mode-switcher" aria-label="View mode">
+        <button type="button" class="mode-button active" data-mode="earth" onclick="setOrbitaMode('earth')">Earth Orbit</button>
+        <button type="button" class="mode-button" data-mode="solar" onclick="setOrbitaMode('solar')">Solar System</button>
+    </div>
+
+    <nav id="solar-jump-bar" class="solar-jump-bar" aria-label="Solar System quick jump">
+        <button type="button" data-focus="sun">Sun</button>
+        <button type="button" data-focus="mercury">Mercury</button>
+        <button type="button" data-focus="venus">Venus</button>
+        <button type="button" data-focus="earth">Earth</button>
+        <button type="button" data-focus="mars">Mars</button>
+        <button type="button" data-focus="jupiter">Jupiter</button>
+        <button type="button" data-focus="saturn">Saturn</button>
+        <button type="button" data-focus="uranus">Uranus</button>
+        <button type="button" data-focus="neptune">Neptune</button>
+        <button type="button" data-focus="pluto">Pluto</button>
+        <button type="button" data-focus="probes">Probes</button>
+    </nav>
+
+    <div id="solar-speed" class="solar-speed" aria-label="Simulation speed">
+        <span>SIM SPEED</span>
+        <button type="button" data-speed="0">Pause</button>
+        <button type="button" class="active" data-speed="1">1x</button>
+        <button type="button" data-speed="10">10x</button>
+        <button type="button" data-speed="100">100x</button>
+    </div>
+
+    <section id="solar-dossier" class="solar-dossier" hidden aria-live="polite">
+        <header class="solar-dossier-head">
+            <div><span id="solar-type" class="solar-type-badge">Planet</span><h2 id="solar-name">Earth</h2></div>
+            <button type="button" class="solar-close" aria-label="Close dossier" onclick="document.getElementById('solar-dossier').hidden=true">✕</button>
+        </header>
+        <div class="solar-dossier-content">
+            <div class="solar-facts">
+                <div><b>DISTANCE FROM SUN</b><span id="solar-distance">--</span></div>
+                <div><b>RADIUS</b><span id="solar-radius">--</span></div>
+                <div><b>ORBITAL PERIOD</b><span id="solar-period">--</span></div>
+                <div><b>SURFACE / CLOUD TEMP</b><span id="solar-temperature">--</span></div>
+                <div><b>MOONS / PARENT / AGENCY</b><span id="solar-parent">--</span></div>
+            </div>
+            <p id="solar-overview" class="solar-overview"></p>
+            <section class="solar-photo-card" aria-label="NASA real photo preview">
+                <div class="solar-photo-title">NASA IMAGE ARCHIVE</div>
+                <div class="solar-photo-preview"><img id="solar-photo" alt="" hidden><span id="solar-photo-placeholder">Select a body to search NASA.</span></div>
+            </section>
+            <button id="launch-earth-orbit" class="launch-earth-orbit" type="button" onclick="setOrbitaMode('earth')" hidden>Launch Earth Orbit Tracker (139 SGP4)</button>
+        </div>
+    </section>
+
     <!-- Left Vertical Clay Icon Rail -->
     <div id="icon-dock">
         <button class="dock-btn" data-tip="Satellites, Imaging & Weather" onclick="toggleDrawer('drawer-sats', this)">🛰️</button>
@@ -222,6 +271,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/satellite.js/5.0.0/satellite.min.js"></script>
     <script src="satellite-models.js"></script>
+    <script src="solar-system.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

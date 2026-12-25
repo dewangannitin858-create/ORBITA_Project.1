@@ -151,3 +151,12 @@ Built with zero-cost, local-first engineering principles by **Nitin Kumar Dewang
 Contributions, orbital datasets, new 3D spacecraft meshes, and regional language packs are warmly welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, Three.js `r128` rules, and the PR checklist.
 
 Released under the **[MIT License](LICENSE)** — Copyright (c) 2026 Nitin Kumar Dewangan.
+
+---
+
+## Launch Mission Control
+
+> **Don't just read the specs — command the sky in 10 seconds.**
+> 1. Launch **[ORBITA Live](https://orbitaproject1.vercel.app)** on your phone or laptop (zero login, zero keys).
+> 2. Click **Talk `[V]`** and try `"ISS <your city> ke upar kab aayega?"`, `"Mangal grah dikhao"`, or `"badal dikhao"`.
+> 3. If ORBITA sparked your curiosity, **⭐ Star this repo**, share it with a fellow space builder, or submit your first PR in [CONTRIBUTING.md](CONTRIBUTING.md)!

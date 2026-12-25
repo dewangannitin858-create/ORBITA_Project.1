@@ -505,3 +505,88 @@ body, html { width: 100%; height: 100%; height: 100dvh; }
 .sat-item-name { display: inline-flex; align-items: center; min-width: 0; }
 
 #mobile-info-sheet { display: none; }
+
+.real-photo-card {
+    margin-top: 10px;
+    padding: 9px;
+    border-radius: 14px;
+    background: var(--clay-in);
+    box-shadow: var(--clay-inset);
+}
+.real-photo-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    color: var(--sand);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .7px;
+}
+.real-photo-heading span:last-child {
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-align: right;
+}
+.real-photo-open {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 10px;
+    background: #070a0f;
+    cursor: zoom-in;
+}
+.real-photo-open:disabled { cursor: default; }
+.real-photo-open img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.real-photo-open img[hidden] { display: none; }
+.photo-placeholder {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    color: var(--muted);
+    font-size: 10px;
+    text-align: center;
+}
+.photo-placeholder[hidden] { display: none; }
+.real-photo-credit {
+    min-height: 12px;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 9px;
+    line-height: 1.35;
+}
+.photo-lightbox[hidden] { display: none; }
+.photo-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(2,3,5,.92);
+    backdrop-filter: blur(12px);
+}
+.photo-lightbox figure { width: min(1050px, 94vw); max-height: 90vh; margin: 0; }
+.photo-lightbox img { display: block; max-width: 100%; max-height: 82vh; margin: auto; object-fit: contain; border-radius: 12px; }
+.photo-lightbox figcaption { margin-top: 10px; color: var(--text); font-size: 12px; text-align: center; }
+.photo-lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 12px;
+    background: rgba(255,255,255,.08);
+    color: var(--text);
+    cursor: pointer;
+}

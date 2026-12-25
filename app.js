@@ -110,94 +110,9 @@ let targetRotY = 3.29, targetRotX = 0.22, targetZoom = 12.8;
 earthGroup.rotation.set(targetRotX, targetRotY, 0);
 scene.add(earthGroup);
 
-// 4. Cached, detailed procedural satellite models
-const MODEL_GEOMETRIES = {
-    bus: new THREE.BoxGeometry(0.09, 0.07, 0.11),
-    cylinder: new THREE.CylinderGeometry(0.065, 0.065, 0.22, 12),
-    stationCylinder: new THREE.CylinderGeometry(0.075, 0.075, 0.16, 10),
-    truss: new THREE.CylinderGeometry(0.018, 0.018, 0.52, 8),
-    wing: new THREE.BoxGeometry(0.24, 0.012, 0.075),
-    strutX: new THREE.CylinderGeometry(0.007, 0.007, 0.34, 6),
-    dishCone: new THREE.ConeGeometry(0.09, 0.045, 16, 1, true),
-    dishRing: new THREE.RingGeometry(0.055, 0.09, 16),
-    lens: new THREE.SphereGeometry(0.018, 8, 8),
-    beacon: new THREE.SphereGeometry(0.038, 8, 8),
-    hit: new THREE.SphereGeometry(0.16, 8, 8),
-    radiator: new THREE.BoxGeometry(0.13, 0.008, 0.045),
-    debris: new THREE.CylinderGeometry(0.055, 0.055, 0.16, 8)
-};
-MODEL_GEOMETRIES.strutX.rotateZ(Math.PI / 2);
-MODEL_GEOMETRIES.cylinder.rotateZ(Math.PI / 2);
-MODEL_GEOMETRIES.stationCylinder.rotateZ(Math.PI / 2);
-MODEL_GEOMETRIES.truss.rotateZ(Math.PI / 2);
-MODEL_GEOMETRIES.dishCone.rotateX(-Math.PI / 2);
-
-const MODEL_MATERIALS = {
-    gold: new THREE.MeshStandardMaterial({ color: 0xd9a76a, emissive: 0x4a3014, metalness: 0.72, roughness: 0.28 }),
-    silver: new THREE.MeshStandardMaterial({ color: 0xd4dae3, emissive: 0x2c3340, metalness: 0.68, roughness: 0.32 }),
-    copper: new THREE.MeshStandardMaterial({ color: 0xb87943, emissive: 0x3b1e09, metalness: 0.78, roughness: 0.28 }),
-    blueWing: new THREE.MeshStandardMaterial({ color: 0x456994, emissive: 0x1b304a, metalness: 0.5, roughness: 0.28 }),
-    copperWing: new THREE.MeshStandardMaterial({ color: 0xb98a55, emissive: 0x3d2815, metalness: 0.66, roughness: 0.32 }),
-    black: new THREE.MeshStandardMaterial({ color: 0x202631, emissive: 0x080a0e, metalness: 0.45, roughness: 0.4 }),
-    lens: new THREE.MeshBasicMaterial({ color: 0x74aedd })
-};
-const hitMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
-
-function addMesh(group, geometry, material, x = 0, y = 0, z = 0) {
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(x, y, z);
-    group.add(mesh);
-    return mesh;
-}
-
-function createSatMesh(accentColor, isFeatured, type = "satellite") {
-    const g = new THREE.Group();
-    const beacon = addMesh(g, MODEL_GEOMETRIES.beacon, new THREE.MeshBasicMaterial({ color: accentColor }), 0, -0.09, 0);
-    beacon.userData.beacon = true;
-
-    if (type === "station") {
-        const scale = isFeatured ? 2.25 : 1.8;
-        [-0.14, 0, 0.14].forEach(x => addMesh(g, MODEL_GEOMETRIES.stationCylinder, MODEL_MATERIALS.silver, x, 0, 0));
-        addMesh(g, MODEL_GEOMETRIES.truss, MODEL_MATERIALS.silver, 0, 0, 0);
-        addMesh(g, MODEL_GEOMETRIES.stationCylinder, MODEL_MATERIALS.black, 0, 0.12, 0);
-        [-0.42, 0.42].forEach(x => {
-            addMesh(g, MODEL_GEOMETRIES.radiator, MODEL_MATERIALS.copper, x, 0.04, 0);
-            addMesh(g, MODEL_GEOMETRIES.wing, MODEL_MATERIALS.copperWing, x - 0.18, 0.085, 0);
-            addMesh(g, MODEL_GEOMETRIES.wing, MODEL_MATERIALS.copperWing, x + 0.18, 0.085, 0);
-            addMesh(g, MODEL_GEOMETRIES.strutX, MODEL_MATERIALS.silver, x, 0.02, 0);
-        });
-        g.scale.set(scale, scale, scale);
-    } else if (type === "telescope") {
-        const scale = isFeatured ? 1.95 : 1.55;
-        addMesh(g, MODEL_GEOMETRIES.cylinder, MODEL_MATERIALS.silver, 0, 0, 0);
-        addMesh(g, MODEL_GEOMETRIES.dishRing, MODEL_MATERIALS.gold, 0, 0.11, 0);
-        addMesh(g, MODEL_GEOMETRIES.dishCone, MODEL_MATERIALS.black, 0, 0.04, 0);
-        [-0.28, 0.28].forEach(x => {
-            addMesh(g, MODEL_GEOMETRIES.wing, MODEL_MATERIALS.copperWing, x, 0, 0);
-            addMesh(g, MODEL_GEOMETRIES.strutX, MODEL_MATERIALS.silver, x, -0.02, 0);
-        });
-        g.scale.set(scale, scale, scale);
-    } else if (type === "debris") {
-        addMesh(g, MODEL_GEOMETRIES.debris, MODEL_MATERIALS.silver, 0, 0, 0);
-        addMesh(g, MODEL_GEOMETRIES.lens, MODEL_MATERIALS.gold, 0.06, 0.04, 0);
-        g.scale.set(isFeatured ? 1.8 : 1.35, isFeatured ? 1.8 : 1.35, isFeatured ? 1.8 : 1.35);
-    } else {
-        const scale = isFeatured ? 1.75 : 1.35;
-        addMesh(g, MODEL_GEOMETRIES.bus, MODEL_MATERIALS.gold, 0, 0, 0);
-        addMesh(g, MODEL_GEOMETRIES.lens, MODEL_MATERIALS.lens, 0.05, 0.045, 0.055);
-        addMesh(g, MODEL_GEOMETRIES.lens, MODEL_MATERIALS.black, -0.05, 0.045, 0.055);
-        [-0.24, 0.24].forEach(x => {
-            addMesh(g, MODEL_GEOMETRIES.wing, MODEL_MATERIALS.blueWing, x, 0, 0);
-            addMesh(g, MODEL_GEOMETRIES.strutX, MODEL_MATERIALS.silver, x, -0.018, 0);
-        });
-        addMesh(g, MODEL_GEOMETRIES.dishCone, MODEL_MATERIALS.silver, 0, -0.04, 0.12);
-        addMesh(g, MODEL_GEOMETRIES.dishRing, MODEL_MATERIALS.gold, 0, -0.065, 0.12);
-        g.scale.set(scale, scale, scale);
-    }
-
-    const hit = addMesh(g, MODEL_GEOMETRIES.hit, hitMaterial, 0, 0, 0);
-    hit.renderOrder = -1;
-    return g;
+// 4. Shared procedural satellite models (Three.js r128).
+function createSatMesh(name, tags, infoStatus) {
+    return window.ORBITA_MODELS.create(name, tags, infoStatus);
 }
 
 // 5. Featured Satellites Database (Land Mapping, Weather, ISRO & Stations)
@@ -416,7 +331,8 @@ function addSat(name, l1, l2, tags = ["LEO"], badge = "LEO", color = 0x7b96b0, k
         const infoStatus = classifyInfoStatus(preStatus, customMeta);
         const statusColor = INFO_COLORS[infoStatus];
         const modelType = classifyModelType(preStatus);
-        const mesh = createSatMesh(statusColor, featured, modelType);
+        const mesh = createSatMesh(name, tags, infoStatus);
+        mesh.userData.visual.scale.setScalar(0.62);
         earthGroup.add(mesh);
         const obj = {
             key, name, norad: l1.substring(2, 7).trim(),
@@ -428,7 +344,7 @@ function addSat(name, l1, l2, tags = ["LEO"], badge = "LEO", color = 0x7b96b0, k
             details: customMeta.details || null
         };
         satellites.push(obj);
-        mesh.traverse(c => { if (c.isMesh) { c.userData = obj; clickableMeshes.push(c); } });
+        mesh.traverse(c => { if (c.isMesh) { c.userData.name = obj.name; c.userData.satellite = obj; clickableMeshes.push(c); } });
         return obj;
     } catch (e) { return null; }
 }
@@ -711,8 +627,111 @@ function toggleSheetFollow() {
     }
 }
 
+let activePhotoKey = "";
+const PHOTO_CARDS = [
+    { suffix: "max", button: "photo-open-max", image: "photo-image-max", placeholder: "photo-placeholder-max", status: "photo-status-max", credit: "photo-credit-max" },
+    { suffix: "sheet", button: "photo-open-sheet", image: "photo-image-sheet", placeholder: "photo-placeholder-sheet", status: "photo-status-sheet", credit: "photo-credit-sheet" }
+];
+
+function setPhotoPlaceholder(card, text) {
+    const image = document.getElementById(card.image);
+    const placeholder = document.getElementById(card.placeholder);
+    const button = document.getElementById(card.button);
+    image.hidden = true;
+    image.removeAttribute("src");
+    placeholder.hidden = false;
+    placeholder.innerText = text;
+    button.disabled = true;
+}
+
+function showPhotoResult(sat, data, card, allowSearchFallback) {
+    if (selectedSat !== sat) return;
+    const image = document.getElementById(card.image);
+    const placeholder = document.getElementById(card.placeholder);
+    const button = document.getElementById(card.button);
+    const status = document.getElementById(card.status);
+    const credit = document.getElementById(card.credit);
+    if (!data || !data.url) {
+        setPhotoPlaceholder(card, "No publicly available spacecraft image found.");
+        status.innerText = "No public image";
+        credit.innerText = "";
+        return;
+    }
+
+    setPhotoPlaceholder(card, "Loading spacecraft image…");
+    image.alt = sat.name + " spacecraft";
+    image.dataset.fullSrc = data.largeUrl || data.url;
+    image.onload = () => {
+        if (selectedSat !== sat) return;
+        image.hidden = false;
+        placeholder.hidden = true;
+        button.disabled = false;
+        status.innerText = "Click to expand";
+        credit.innerText = (data.title ? data.title + " · " : "") + data.credit;
+    };
+    image.onerror = () => {
+        image.onerror = null;
+        if (!allowSearchFallback) {
+            setPhotoPlaceholder(card, "No public image available.");
+            status.innerText = "No public image";
+            credit.innerText = "";
+            return;
+        }
+        status.innerText = "Trying NASA archive…";
+        window.ORBITA_MODELS.photo(sat.name, sat.infoStatus, true)
+            .then(result => showPhotoResult(sat, result, card, false));
+    };
+    image.src = data.url;
+}
+
+function updateRealPhoto(sat) {
+    const key = sat.name + ":" + sat.infoStatus;
+    if (activePhotoKey === key) return;
+    activePhotoKey = key;
+    const classified = sat.infoStatus === "NONE";
+    PHOTO_CARDS.forEach(card => {
+        const status = document.getElementById(card.status);
+        const credit = document.getElementById(card.credit);
+        setPhotoPlaceholder(card, classified ? "CLASSIFIED / NO PUBLIC IMAGERY" : "Finding a spacecraft image…");
+        status.innerText = classified ? "Classified / no imagery" : "Resolving image…";
+        credit.innerText = "";
+    });
+    if (classified) return;
+
+    window.ORBITA_MODELS.photo(sat.name, sat.infoStatus)
+        .then(result => {
+            PHOTO_CARDS.forEach(card => showPhotoResult(sat, result, card, true));
+        });
+}
+
+function openPhotoLightbox(imageId, captionId) {
+    const image = document.getElementById(imageId);
+    if (image.hidden || !image.src) return;
+    const lightbox = document.getElementById("photo-lightbox");
+    const lightboxImage = document.getElementById("photo-lightbox-image");
+    lightboxImage.src = image.dataset.fullSrc || image.src;
+    lightboxImage.alt = image.alt;
+    document.getElementById("photo-lightbox-caption").innerText = document.getElementById(captionId).innerText;
+    lightbox.hidden = false;
+}
+
+function closePhotoLightbox() {
+    document.getElementById("photo-lightbox").hidden = true;
+}
+
+document.getElementById("photo-open-max").addEventListener("click", () => openPhotoLightbox("photo-image-max", "photo-credit-max"));
+document.getElementById("photo-open-sheet").addEventListener("click", () => openPhotoLightbox("photo-image-sheet", "photo-credit-sheet"));
+document.querySelector(".photo-lightbox-close").addEventListener("click", closePhotoLightbox);
+document.getElementById("photo-lightbox").addEventListener("click", event => {
+    if (event.target.id === "photo-lightbox") closePhotoLightbox();
+});
+window.addEventListener("keydown", event => {
+    if (event.key === "Escape") closePhotoLightbox();
+});
+
 function updateHUD() {
     if (!selectedSat) return;
+    updateRealPhoto(selectedSat);
     const fb = getFallbackMeta(selectedSat);
     let camName = selectedSat.camera || fb.camera;
     let agencyName = selectedSat.agency || fb.agency;
@@ -1003,7 +1022,7 @@ function raycastSatellite(clientX, clientY) {
     if (window.matchMedia("(max-width: 767px)").matches) raycaster.params = raycaster.params || {};
     const hits = raycaster.intersectObjects(clickableMeshes, true);
     for (const hit of hits) {
-        if (hit.object.userData && hit.object.userData.name) return hit.object.userData;
+        if (hit.object.userData && hit.object.userData.satellite) return hit.object.userData.satellite;
     }
     return null;
 }
@@ -1069,6 +1088,13 @@ function animate() {
         if (keys["-"] || keys["_"]) targetZoom = Math.min(22.0, targetZoom + 0.16);
     }
     if (!isLocked && !manual && !dragging && !viewMaxActive) targetRotY += 0.00045;
+    satellites.forEach(s => {
+        const zoomBoost = Math.max(0, Math.min(0.2, (12.8 - targetZoom) * 0.022));
+        const targetScale = s === selectedSat ? (viewMaxActive ? 0.9 : 0.62 + zoomBoost) : 0.62;
+        const visual = s.mesh.userData.visual;
+        const scale = visual.scale.x + (targetScale - visual.scale.x) * 0.12;
+        visual.scale.setScalar(scale);
+    });
     earthGroup.rotation.y += (targetRotY - earthGroup.rotation.y) * 0.1;
     earthGroup.rotation.x += (targetRotX - earthGroup.rotation.x) * 0.1;
     earthGroup.updateMatrixWorld(true);
@@ -1076,7 +1102,7 @@ function animate() {
 
     if (viewMaxActive && selectedSat) {
         selectedSat.mesh.getWorldPosition(tmpPos);
-        const closeCam = tmpPos.clone().add(tmpPos.clone().normalize().multiplyScalar(0.95)).add(new THREE.Vector3(0.32, 0.25, 0.32));
+        const closeCam = tmpPos.clone().add(tmpPos.clone().normalize().multiplyScalar(2.2)).add(new THREE.Vector3(0.32, 0.25, 0.32));
         camera.position.lerp(closeCam, 0.1); camera.lookAt(tmpPos);
     } else {
         camera.position.lerp(new THREE.Vector3(0, 1.2, targetZoom), 0.1); camera.lookAt(0, 0, 0);

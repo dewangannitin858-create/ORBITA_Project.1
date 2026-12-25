@@ -153,6 +153,14 @@
                     <b style="color:var(--sage);display:block;margin-bottom:3px;">IMAGING & MISSION CAPABILITIES</b>
                     <span id="d-details">--</span>
                 </div>
+                <section class="real-photo-card" aria-label="Real spacecraft photo">
+                    <div class="real-photo-heading"><span>REAL PHOTO</span><span id="photo-status-max">Resolving image…</span></div>
+                    <button id="photo-open-max" class="real-photo-open" type="button" disabled>
+                        <img id="photo-image-max" alt="" hidden>
+                        <span id="photo-placeholder-max" class="photo-placeholder">Loading spacecraft image…</span>
+                    </button>
+                    <div id="photo-credit-max" class="real-photo-credit"></div>
+                </section>
             </div>
 
             <!-- Right: Simulated Live Nadir Camera Feed -->
@@ -192,12 +200,28 @@
             <span>VEL <b id="sheet-vel">-- KM/S</b></span>
             <span>POS <b id="sheet-coords">--</b></span>
         </div>
+        <section class="real-photo-card" aria-label="Real spacecraft photo">
+            <div class="real-photo-heading"><span>REAL PHOTO</span><span id="photo-status-sheet">Resolving image…</span></div>
+            <button id="photo-open-sheet" class="real-photo-open" type="button" disabled>
+                <img id="photo-image-sheet" alt="" hidden>
+                <span id="photo-placeholder-sheet" class="photo-placeholder">Loading spacecraft image…</span>
+            </button>
+            <div id="photo-credit-sheet" class="real-photo-credit"></div>
+        </section>
     </aside>
 
     <div id="canvas-container"></div>
+    <div id="photo-lightbox" class="photo-lightbox" role="dialog" aria-modal="true" aria-label="Real spacecraft photo" hidden>
+        <button type="button" class="photo-lightbox-close" aria-label="Close photo">✕</button>
+        <figure>
+            <img id="photo-lightbox-image" alt="">
+            <figcaption id="photo-lightbox-caption"></figcaption>
+        </figure>
+    </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/satellite.js/5.0.0/satellite.min.js"></script>
+    <script src="satellite-models.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

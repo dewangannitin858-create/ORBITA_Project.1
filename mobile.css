@@ -65,7 +65,7 @@
         bottom: calc(-235px - env(safe-area-inset-bottom));
         z-index: 40;
         min-height: 235px;
-        max-height: 38dvh;
+        max-height: 45dvh;
         overflow-y: auto;
         border: 1px solid rgba(255,255,255,.09);
         border-bottom: 0;
@@ -114,4 +114,6 @@
     }
     .sheet-telemetry span:last-child { grid-column: 1 / -1; }
     .sheet-telemetry b { color: var(--text); }
+    .real-photo-card { margin-top: 10px; }
+    .real-photo-thumb { height: 112px; }
 }

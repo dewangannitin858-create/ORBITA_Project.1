@@ -24,6 +24,17 @@
     }
     .solar-speed span { display:none; }
     .solar-speed button { padding: 8px 7px; }
+    .earth-orbit-controls {
+        top: calc(160px + env(safe-area-inset-top));
+        left: 58px;
+        right: 8px;
+        max-width: none;
+        gap: 3px;
+    }
+    .earth-orbit-controls > span { display: none; }
+    .earth-orbit-controls button { padding: 6px 7px; }
+    .altitude-shell-legend { gap: 7px; }
+    body.inspecting-satellite #earth-orbit-controls { display: none; }
     .solar-dossier {
         left: 8px;
         right: 8px;

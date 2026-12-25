@@ -39,6 +39,19 @@
         <button type="button" class="mode-button" data-mode="solar" onclick="setOrbitaMode('solar')">Solar System</button>
     </div>
 
+    <div id="earth-orbit-controls" class="earth-orbit-controls" aria-label="Earth orbit visualization mode">
+        <span>ORBIT MODE</span>
+        <button type="button" data-orbit-mode="selected" class="active" aria-pressed="true">Selected</button>
+        <button type="button" data-orbit-mode="constellation" aria-pressed="false">Constellation</button>
+        <button type="button" data-orbit-mode="shells" aria-pressed="false">Altitude Shells</button>
+        <button type="button" data-orbit-mode="off" aria-pressed="false">Off</button>
+        <div id="altitude-shell-legend" class="altitude-shell-legend" hidden>
+            <span><i class="shell-dot leo"></i>LEO 200–2,000 km</span>
+            <span><i class="shell-dot meo"></i>MEO ~20,200 km</span>
+            <span><i class="shell-dot geo"></i>GEO 35,786 km</span>
+        </div>
+    </div>
+
     <nav id="solar-jump-bar" class="solar-jump-bar" aria-label="Solar System quick jump">
         <button type="button" data-focus="sun">Sun</button>
         <button type="button" data-focus="mercury">Mercury</button>
@@ -59,6 +72,7 @@
         <button type="button" class="active" data-speed="1">1x</button>
         <button type="button" data-speed="10">10x</button>
         <button type="button" data-speed="100">100x</button>
+        <button id="solar-orbits-toggle" type="button" class="active" aria-pressed="true">ORBITS ON</button>
     </div>
 
     <section id="solar-dossier" class="solar-dossier" hidden aria-live="polite">
@@ -294,6 +308,7 @@
     <script src="satellite-models.js"></script>
     <script src="satellite-inspector.js"></script>
     <script src="solar-system.js"></script>
+    <script src="orbit-visualizer.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

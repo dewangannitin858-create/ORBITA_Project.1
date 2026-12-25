@@ -112,6 +112,11 @@ GROUND_STATIONS.forEach(gs => {
 let targetRotY = 3.29, targetRotX = 0.22, targetZoom = 12.8;
 earthGroup.rotation.set(targetRotX, targetRotY, 0);
 scene.add(earthGroup);
+window.ORBITA_ORBITS.init({
+    earthGroup,
+    positionAt: latLonAltToVector3,
+    earthRadius: GLOBE_R
+});
 window.ORBITA_SOLAR.init(scene, camera);
 function setOrbitaMode(mode) {
     const nextMode = mode === "solar" ? "solar" : "earth";
@@ -123,10 +128,12 @@ function setOrbitaMode(mode) {
         ambientLight.intensity = 0.22;
         sunLight.intensity = 0.08;
         window.ORBITA_SOLAR.setMode("solar");
+        window.ORBITA_ORBITS.setVisible(false);
     } else {
         orbitaMode = "earth";
         window.ORBITA_SOLAR.setMode("earth");
         earthGroup.visible = true;
+        window.ORBITA_ORBITS.setVisible(true);
         ambientLight.intensity = 1.3;
         sunLight.intensity = 1.2;
         camera.position.copy(earthCameraPosition);
@@ -282,6 +289,7 @@ window.ORBITA_INSPECTOR.init({
     setGroundTrackVisible: visible => {
         groundTrackVisible = visible;
         if (orbitLine) orbitLine.visible = visible;
+        window.ORBITA_ORBITS.setSelectedVisible(visible);
     },
     onLayoutChange: () => {
         if (viewMaxActive && selectedSat) closeFrameDistance = computeCloseFrameDistance(selectedSat);
@@ -437,6 +445,13 @@ function renderSatelliteList() {
             (activeCategory === "ALL" || s.tags.includes(activeCategory) || s === selectedSat) &&
             (activeInfoFilter === "ALL" || s.infoStatus === activeInfoFilter || s === selectedSat)
         );
+    });
+    window.ORBITA_ORBITS.setContext({
+        satellites,
+        selected: selectedSat,
+        category: activeCategory,
+        infoFilter: activeInfoFilter,
+        searchQuery: (document.getElementById("sat-search").value || "").trim().toUpperCase()
     });
 }
 
@@ -609,7 +624,12 @@ async function resolveCountry(lat, lon) {
 }
 
 function drawOrbitPath(s) {
-    if (orbitLine) earthGroup.remove(orbitLine);
+    if (orbitLine) {
+        earthGroup.remove(orbitLine);
+        orbitLine.geometry.dispose();
+        orbitLine.material.dispose();
+    }
+    window.ORBITA_ORBITS.setSelectedPath(null);
     const pts = [], now = new Date();
     for (let m = -45; m <= 50; m += 2) {
         const t = new Date(now.getTime() + m * 60000);
@@ -623,6 +643,7 @@ function drawOrbitPath(s) {
         orbitLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: s.color, transparent: true, opacity: 0.8 }));
         orbitLine.visible = groundTrackVisible;
         earthGroup.add(orbitLine);
+        window.ORBITA_ORBITS.setSelectedPath(orbitLine);
     }
 }
 

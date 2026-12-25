@@ -112,9 +112,66 @@ body {
     letter-spacing: .5px;
 }
 .solar-speed button { padding: 7px 8px; font-size: 9px; }
+.earth-orbit-controls {
+    position: fixed;
+    top: 114px;
+    left: 16px;
+    z-index: 22;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: calc(100vw - 32px);
+    padding: 5px;
+    overflow-x: auto;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 13px;
+    background: var(--clay-bg);
+    box-shadow: var(--clay-shadow);
+    backdrop-filter: blur(12px);
+    scrollbar-width: none;
+}
+.earth-orbit-controls::-webkit-scrollbar { display: none; }
+.earth-orbit-controls > span {
+    padding: 0 5px;
+    color: var(--muted);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    white-space: nowrap;
+}
+.earth-orbit-controls button {
+    min-height: 28px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: rgba(255,255,255,.035);
+    color: var(--muted);
+    font: inherit;
+    font-size: 9px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.earth-orbit-controls button.active {
+    border-color: rgba(127,163,141,.42);
+    background: rgba(127,163,141,.11);
+    color: var(--sage);
+}
+.altitude-shell-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 5px;
+}
+.altitude-shell-legend[hidden] { display: none; }
+.altitude-shell-legend span { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 8px; white-space: nowrap; }
+.shell-dot { width: 7px; height: 7px; border-radius: 50%; }
+.shell-dot.leo { background: #57d8eb; box-shadow: 0 0 6px #57d8eb; }
+.shell-dot.meo { background: #f0b95b; box-shadow: 0 0 6px #f0b95b; }
+.shell-dot.geo { background: #a99aff; box-shadow: 0 0 6px #a99aff; }
 .solar-mode #station-focus-bar, .solar-mode #info-legend, .solar-mode #icon-dock,
 .solar-mode .clay-drawer, .solar-mode #voice-pill, .solar-mode #max-dossier,
-.solar-mode #mobile-info-sheet, .solar-mode #mini-status { display: none !important; }
+.solar-mode #mobile-info-sheet, .solar-mode #mini-status, .solar-mode #earth-orbit-controls { display: none !important; }
 .solar-mode #solar-jump-bar, .solar-mode #solar-speed { display: flex; }
 .solar-dossier {
     right: 18px;

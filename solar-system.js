@@ -14,17 +14,22 @@
     let dossierRequest = 0;
 
     let sceneLight;
+    let orbitsEnabled = true;
+    let orbitTracks = [];
+    const hemisphereLight = new THREE.HemisphereLight(0x8cb4ff, 0x334155, 0.7);
+    const cameraFillLight = new THREE.PointLight(0xb9d7ff, 0.48, 0, 2);
+    solarGroup.add(hemisphereLight, cameraFillLight);
     const planetSpecs = [
         { id: "sun", name: "Sun", type: "Star", radius: 2.05, radiusKm: 696340, distance: 0, period: 0, rotation: 0.0015, axial: 7.25, color: "#f7a43a", temp: "5,500 °C (surface)", overview: "The G-type main-sequence star at the center of the Solar System. Its magnetic activity and radiation drive the heliosphere.", km: 0, moons: 0 },
-        { id: "mercury", name: "Mercury", type: "Terrestrial Planet", radius: 0.38, radiusKm: 2440, distance: 5.2, period: 88, rotation: 0.00023, axial: 0.03, color: "#b9a58b", temp: "167 °C average", overview: "The smallest planet, with a heavily cratered surface and extreme day-to-night temperature swings.", km: 57900000, moons: 0 },
-        { id: "venus", name: "Venus", type: "Terrestrial Planet", radius: 0.62, radiusKm: 6052, distance: 7.7, period: 224.7, rotation: -0.00012, axial: 177.4, color: "#d8aa70", temp: "464 °C average", overview: "A dense carbon-dioxide atmosphere and runaway greenhouse effect make Venus the hottest planet.", km: 108200000, moons: 0 },
-        { id: "earth", name: "Earth", type: "Terrestrial Planet", radius: 0.67, radiusKm: 6371, distance: 10.5, period: 365.25, rotation: 0.002, axial: 23.44, color: "#398fc3", temp: "15 °C average", overview: "Our ocean-rich home world, with a nitrogen-oxygen atmosphere and the only confirmed life in the Solar System.", km: 149600000, moons: 1 },
-        { id: "mars", name: "Mars", type: "Terrestrial Planet", radius: 0.49, radiusKm: 3390, distance: 13.5, period: 687, rotation: 0.0018, axial: 25.19, color: "#c75d42", temp: "-65 °C average", overview: "A cold desert world with ancient river valleys, polar ice caps, and a thin carbon-dioxide atmosphere.", km: 227900000, moons: 2 },
-        { id: "jupiter", name: "Jupiter", type: "Gas Giant", radius: 1.48, radiusKm: 69911, distance: 19, period: 4332.6, rotation: 0.003, axial: 3.13, color: "#c99563", temp: "-110 °C cloud tops", overview: "The largest planet, a hydrogen-helium giant whose turbulent atmosphere includes the centuries-old Great Red Spot.", km: 778600000, moons: 95 },
-        { id: "saturn", name: "Saturn", type: "Gas Giant", radius: 1.28, radiusKm: 58232, distance: 25, period: 10759, rotation: 0.0026, axial: 26.73, color: "#d7c18b", temp: "-140 °C cloud tops", overview: "A gas giant distinguished by a vast, bright ring system made primarily of water-ice particles.", km: 1433500000, moons: 146 },
-        { id: "uranus", name: "Uranus", type: "Ice Giant", radius: 0.98, radiusKm: 25362, distance: 31, period: 30688.5, rotation: 0.0022, axial: 97.77, color: "#76cbd1", temp: "-195 °C cloud tops", overview: "An ice giant rotating nearly on its side, with a cold hydrogen, helium, and methane atmosphere.", km: 2872500000, moons: 28 },
-        { id: "neptune", name: "Neptune", type: "Ice Giant", radius: 0.96, radiusKm: 24622, distance: 37, period: 60182, rotation: 0.0021, axial: 28.32, color: "#4569d4", temp: "-200 °C cloud tops", overview: "A distant ice giant with supersonic winds and a dynamic, methane-tinted atmosphere.", km: 4495100000, moons: 16 },
-        { id: "pluto", name: "Pluto", type: "Dwarf Planet", radius: 0.31, radiusKm: 1188, distance: 43, period: 90560, rotation: -0.0007, axial: 122.5, color: "#b9a38f", temp: "-232 °C average", overview: "An icy Kuiper Belt dwarf planet with a thin seasonal atmosphere and the bright Tombaugh Regio heart-shaped region.", km: 5906400000, moons: 5 }
+        { id: "mercury", name: "Mercury", type: "Terrestrial Planet", radius: 0.38, radiusKm: 2440, distance: 5.2, period: 88, rotation: 0.00023, axial: 0.03, eccentricity: 0.2056, inclination: 7.00, color: "#b9a58b", temp: "167 °C average", overview: "The smallest planet, with a heavily cratered surface and extreme day-to-night temperature swings.", km: 57900000, moons: 0 },
+        { id: "venus", name: "Venus", type: "Terrestrial Planet", radius: 0.62, radiusKm: 6052, distance: 7.7, period: 224.7, rotation: -0.00012, axial: 177.4, eccentricity: 0.0068, inclination: 3.39, color: "#d8aa70", temp: "464 °C average", overview: "A dense carbon-dioxide atmosphere and runaway greenhouse effect make Venus the hottest planet.", km: 108200000, moons: 0 },
+        { id: "earth", name: "Earth", type: "Terrestrial Planet", radius: 0.67, radiusKm: 6371, distance: 10.5, period: 365.25, rotation: 0.002, axial: 23.44, eccentricity: 0.0167, inclination: 0, color: "#398fc3", temp: "15 °C average", overview: "Our ocean-rich home world, with a nitrogen-oxygen atmosphere and the only confirmed life in the Solar System.", km: 149600000, moons: 1 },
+        { id: "mars", name: "Mars", type: "Terrestrial Planet", radius: 0.49, radiusKm: 3390, distance: 13.5, period: 687, rotation: 0.0018, axial: 25.19, eccentricity: 0.0934, inclination: 1.85, color: "#c75d42", temp: "-65 °C average", overview: "A cold desert world with ancient river valleys, polar ice caps, and a thin carbon-dioxide atmosphere.", km: 227900000, moons: 2 },
+        { id: "jupiter", name: "Jupiter", type: "Gas Giant", radius: 1.48, radiusKm: 69911, distance: 19, period: 4332.6, rotation: 0.003, axial: 3.13, eccentricity: 0.0489, inclination: 1.30, color: "#c99563", temp: "-110 °C cloud tops", overview: "The largest planet, a hydrogen-helium giant whose turbulent atmosphere includes the centuries-old Great Red Spot.", km: 778600000, moons: 95 },
+        { id: "saturn", name: "Saturn", type: "Gas Giant", radius: 1.28, radiusKm: 58232, distance: 25, period: 10759, rotation: 0.0026, axial: 26.73, eccentricity: 0.0565, inclination: 2.49, color: "#d7c18b", temp: "-140 °C cloud tops", overview: "A gas giant distinguished by a vast, bright ring system made primarily of water-ice particles.", km: 1433500000, moons: 146 },
+        { id: "uranus", name: "Uranus", type: "Ice Giant", radius: 0.98, radiusKm: 25362, distance: 31, period: 30688.5, rotation: 0.0022, axial: 97.77, eccentricity: 0.0457, inclination: 0.77, color: "#76cbd1", temp: "-195 °C cloud tops", overview: "An ice giant rotating nearly on its side, with a cold hydrogen, helium, and methane atmosphere.", km: 2872500000, moons: 28 },
+        { id: "neptune", name: "Neptune", type: "Ice Giant", radius: 0.96, radiusKm: 24622, distance: 37, period: 60182, rotation: 0.0021, axial: 28.32, eccentricity: 0.0113, inclination: 1.77, color: "#4569d4", temp: "-200 °C cloud tops", overview: "A distant ice giant with supersonic winds and a dynamic, methane-tinted atmosphere.", km: 4495100000, moons: 16 },
+        { id: "pluto", name: "Pluto", type: "Dwarf Planet", radius: 0.31, radiusKm: 1188, distance: 43, period: 90560, rotation: -0.0007, axial: 122.5, eccentricity: 0.2488, inclination: 17.16, color: "#b9a38f", temp: "-232 °C average", overview: "An icy Kuiper Belt dwarf planet with a thin seasonal atmosphere and the bright Tombaugh Regio heart-shaped region.", km: 5906400000, moons: 5 }
     ];
 
     const moonSpecs = [
@@ -128,6 +133,22 @@
         });
     }
 
+    function orbitPosition(body, phase, out) {
+        const eccentricity = body.eccentricity || 0;
+        const radius = body.distance * (1 - eccentricity * eccentricity) / (1 + eccentricity * Math.cos(phase));
+        return out.set(radius * Math.cos(phase), 0, radius * Math.sin(phase));
+    }
+
+    function orbitPoints(body, segments) {
+        const points = [];
+        const position = new THREE.Vector3();
+        for (let i = 0; i <= segments; i++) {
+            orbitPosition(body, i / segments * Math.PI * 2, position);
+            points.push(position.clone());
+        }
+        return points;
+    }
+
     function addHitTarget(object, body) {
         const hitRadius = body.type === "Moon" ? Math.max(body.radius * 1.8, 0.26)
             : body.type === "Deep-Space Probe" ? 0.48
@@ -139,7 +160,16 @@
 
     function register(body, parent) {
         body.radius = body.radius || 0.16;
+        body.eccentricity = body.eccentricity || 0;
+        body.inclination = body.inclination || 0;
+        body.orbitPhase = body.phase || 0;
         body.pivot = new THREE.Group();
+        body.pivot.rotation.order = "YXZ";
+        body.pivot.rotation.set(
+            THREE.MathUtils.degToRad(body.inclination),
+            THREE.MathUtils.degToRad(body.ascendingNode || 0),
+            0
+        );
         body.root = new THREE.Group();
         body.mesh = new THREE.Mesh(
             new THREE.SphereGeometry(body.radius, 36, 24),
@@ -161,7 +191,7 @@
             solarGroup.add(body.pivot);
             body.pivot.add(body.root);
         }
-        if (body.distance) body.root.position.x = body.distance;
+        if (body.distance) body.root.position.copy(orbitPosition(body, body.orbitPhase, new THREE.Vector3()));
         body.orbitSpeed = body.period ? 0.2 / Math.sqrt(body.period) : 0;
         bodies.push(body);
         bodyById.set(body.id, body);
@@ -169,7 +199,7 @@
     }
 
     const byId = {};
-    planetSpecs.forEach(spec => {
+    planetSpecs.forEach((spec, index) => {
         const texture = {
             sun: ["#bd421c","#ff9c24","#eb5b1d"], mercury: ["#746455","#b5a18a","#554c45"],
             venus: ["#a87848","#e3c18a","#805d40"], earth: ["#133b72","#277faf","#102e5a"],
@@ -177,7 +207,7 @@
             saturn: ["#a8895c","#e2cd9b","#887149"], uranus: ["#327e91","#91d7d4","#397e91"],
             neptune: ["#18378d","#406fe0","#172b78"], pluto: ["#76665d","#c0aa97","#6a5a52"]
         }[spec.id];
-        const body = register(Object.assign({}, spec, { texture }));
+        const body = register(Object.assign({}, spec, { texture, phase: index * 0.67 }));
         byId[body.id] = body;
         if (body.id === "sun") {
             const glowMap = coronaTexture();
@@ -191,7 +221,7 @@
             body.root.add(sceneLight);
         }
         if (body.id === "saturn" || body.id === "uranus") addPlanetRings(body);
-        if (body.id !== "sun") addOrbitTrack(body);
+        if (body.id !== "sun") body.orbitTrack = addOrbitTrack(body, body.pivot, "planet");
     });
 
     function addPlanetRings(body) {
@@ -208,17 +238,38 @@
         body.root.add(ringGroup);
     }
 
-    function addOrbitTrack(body) {
-        const points = [];
-        for (let i=0;i<=128;i++) {
-            const a = i / 128 * Math.PI * 2;
-            points.push(new THREE.Vector3(Math.cos(a)*body.distance, 0, Math.sin(a)*body.distance));
-        }
-        const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color:0x758293, transparent:true, opacity:.22 }));
-        solarGroup.add(line);
+    function addOrbitTrack(body, parent, kind, color, dashed) {
+        const materialOptions = {
+            color: color || new THREE.Color(body.color || "#9ca6b5"),
+            transparent: true,
+            opacity: kind === "planet" ? 0.2 : kind === "probe" ? 0.42 : 0.14,
+            depthWrite: false
+        };
+        const material = dashed
+            ? new THREE.LineDashedMaterial(Object.assign(materialOptions, { dashSize: 0.18, gapSize: 0.12 }))
+            : new THREE.LineBasicMaterial(materialOptions);
+        const line = dashed
+            ? new THREE.Line(new THREE.BufferGeometry().setFromPoints(orbitPoints(body, 180)), material)
+            : new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(orbitPoints(body, 180)), material);
+        if (dashed) line.computeLineDistances();
+        line.userData.orbitKind = kind;
+        parent.add(line);
+        orbitTracks.push({ body, kind, line });
+        return line;
     }
 
-    moonSpecs.forEach(spec => {
+    function updateOrbitHighlights() {
+        const focusParent = focus && (focus.type === "Moon" ? focus.parentId : focus.id);
+        orbitTracks.forEach(track => {
+            const selected = focus && (focus.id === track.body.id || focusParent === track.body.parentId);
+            track.line.visible = orbitsEnabled;
+            if (track.kind === "planet") track.line.material.opacity = focusParent === track.body.id ? 0.72 : 0.17;
+            else if (track.kind === "moon") track.line.material.opacity = focusParent === track.body.parentId ? 0.66 : 0.11;
+            else track.line.material.opacity = selected ? 0.9 : 0.42;
+        });
+    }
+
+    moonSpecs.forEach((spec, index) => {
         const parent = byId[spec[2]];
         const radius = spec[0] === "luna" ? .19 : spec[0] === "ganymede" || spec[0] === "titan" || spec[0] === "charon" ? .2 : .12;
         const body = register({
@@ -226,38 +277,235 @@
             rotation:spec[0] === "triton" ? -.001 : .0008, axial:0, color:spec[5],
             texture:[spec[5],spec[5],spec[5]], overview:spec[6], parent:parent.name,
             radiusKm:({luna:1737,phobos:11,deimos:6,io:1821,europa:1560,ganymede:2634,callisto:2410,titan:2574,enceladus:252,rhea:764,mimas:198,iapetus:735,titania:789,oberon:761,miranda:236,ariel:579,umbriel:584,triton:1353,proteus:210,charon:606})[spec[0]],
-            km:parent.km, temp:"Varies by surface and location", moons:0
+            km:parent.km, temp:"Varies by surface and location", moons:0,
+            parentId:parent.id, inclination:(index * 7.3) % 18, eccentricity:0.01 + (index % 4) * 0.015,
+            phase:index * 0.83
         }, parent.root);
         byId[body.id]=body;
-        body.root.position.set(spec[3], .05, 0);
         body.orbitSpeed = (spec[0] === "triton" ? -1 : 1) * .17 / Math.sqrt(spec[4]);
-        const orbit = new THREE.Mesh(new THREE.RingGeometry(spec[3]-.006,spec[3]+.006,64),new THREE.MeshBasicMaterial({color:0x9ca6b5,transparent:true,opacity:.22,side:THREE.DoubleSide}));
-        orbit.rotation.x=-Math.PI/2; parent.root.add(orbit);
+        body.orbitTrack = addOrbitTrack(body, body.pivot, "moon", 0xaab6c5);
     });
+
+    function probeMaterial(color, metalness, roughness, emissive, emissiveIntensity) {
+        return new THREE.MeshStandardMaterial({
+            color,
+            metalness: metalness === undefined ? 0.45 : metalness,
+            roughness: roughness === undefined ? 0.42 : roughness,
+            emissive: emissive || color,
+            emissiveIntensity: emissiveIntensity === undefined ? 0.09 : emissiveIntensity
+        });
+    }
+
+    function addProbeRod(group, start, end, radius, material) {
+        const from = new THREE.Vector3(start[0], start[1], start[2]);
+        const to = new THREE.Vector3(end[0], end[1], end[2]);
+        const direction = to.clone().sub(from);
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, direction.length(), 8), material);
+        rod.position.copy(from.add(to).multiplyScalar(0.5));
+        rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+        group.add(rod);
+        return rod;
+    }
+
+    function addDish(group, radius, y, material, supportMaterial) {
+        const dish = new THREE.Group();
+        const flare = new THREE.Mesh(new THREE.CylinderGeometry(0.045, radius, 0.16, 20, 1, true), material);
+        flare.rotation.z = Math.PI;
+        dish.add(flare);
+        const inner = new THREE.Mesh(new THREE.ConeGeometry(radius * 0.97, 0.13, 20, 1, true), material);
+        inner.rotation.z = Math.PI;
+        inner.position.y = -0.01;
+        dish.add(inner);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.96, 0.018, 6, 28), material);
+        rim.rotation.x = -Math.PI / 2;
+        rim.position.y = 0.08;
+        dish.add(rim);
+        const feed = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), supportMaterial);
+        feed.position.y = 0.17;
+        dish.add(feed);
+        for (let i = 0; i < 3; i++) {
+            const angle = i * Math.PI * 2 / 3;
+            addProbeRod(dish, [Math.cos(angle) * radius * 0.8, 0.07, Math.sin(angle) * radius * 0.8], [0, 0.17, 0], 0.012, supportMaterial);
+        }
+        dish.position.y = y;
+        group.add(dish);
+        return dish;
+    }
 
     function createProbeModel(id) {
         const group = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.BoxGeometry(.24,.24,.22),new THREE.MeshStandardMaterial({color:0xd9c38a,metalness:.7,roughness:.35}));
-        group.add(body);
-        [-1,1].forEach(side => {
-            const panel=new THREE.Mesh(new THREE.BoxGeometry(.55,.16,.025),new THREE.MeshStandardMaterial({color:id==="jwst"?0xd4a843:0x315e8d,metalness:.58,roughness:.38}));
-            panel.position.x=side*.42;group.add(panel);
-        });
-        if(id==="jwst") {
-            for(let i=0;i<18;i++) {
-                const a=i/18*Math.PI*2;
-                const mirror=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.025,6),new THREE.MeshStandardMaterial({color:0xe9bd45,metalness:.86,roughness:.2}));
-                mirror.position.set(Math.cos(a)*.23,.2,Math.sin(a)*.23);group.add(mirror);
+        const gold = probeMaterial(0xd2ad69, 0.48, 0.42, 0x684d20, 0.1);
+        const white = probeMaterial(0xe4e7e8, 0.38, 0.39, 0x8c9aaa, 0.12);
+        const dark = probeMaterial(0x303b49, 0.48, 0.44, 0x101923, 0.09);
+        const blue = probeMaterial(0x244e7a, 0.48, 0.42, 0x102e52, 0.09);
+        const silver = probeMaterial(0xb8c3d0, 0.52, 0.38, 0x576777, 0.1);
+
+        if (id === "voyager1" || id === "voyager2") {
+            const bus = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.34, 10), gold);
+            group.add(bus);
+            const lowerBus = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.18, 10), dark);
+            lowerBus.position.y = -0.24;
+            group.add(lowerBus);
+            addDish(group, 0.48, 0.38, white, silver);
+
+            const rtgBoom = new THREE.Group();
+            rtgBoom.position.set(-0.2, -0.06, 0);
+            rtgBoom.rotation.z = -0.12;
+            group.add(rtgBoom);
+            addProbeRod(rtgBoom, [0, 0, 0], [-0.88, 0.12, 0], 0.024, silver);
+            for (let i = 0; i < 3; i++) {
+                const cylinder = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.28, 12), dark);
+                cylinder.rotation.z = Math.PI / 2;
+                cylinder.position.set(-0.42 - i * 0.19, 0.06, 0);
+                rtgBoom.add(cylinder);
+                for (let rib = -1; rib <= 1; rib++) {
+                    const band = new THREE.Mesh(new THREE.TorusGeometry(0.077, 0.009, 5, 12), silver);
+                    band.rotation.y = Math.PI / 2;
+                    band.position.set(-0.42 - i * 0.19, 0.06 + rib * 0.075, 0);
+                    rtgBoom.add(band);
+                }
             }
-            for(let i=0;i<5;i++) {
-                const shield=new THREE.Mesh(new THREE.BoxGeometry(.95,.018,.52),new THREE.MeshBasicMaterial({color:i%2?0xd4c0a3:0x777d86,transparent:true,opacity:.32,side:THREE.DoubleSide}));
-                shield.position.y=-.12-i*.045;group.add(shield);
+
+            const lattice = new THREE.Group();
+            lattice.position.set(0.18, -0.02, 0);
+            lattice.rotation.z = 0.08;
+            group.add(lattice);
+            addProbeRod(lattice, [0, 0, 0], [1.12, 0.2, 0], 0.01, silver);
+            for (let i = 0; i < 7; i++) {
+                const x = 0.2 + i * 0.13;
+                addProbeRod(lattice, [x, 0.035, -0.12], [x, 0.035, 0.12], 0.007, silver);
+                if (i < 6) {
+                    addProbeRod(lattice, [x, 0.035, -0.12], [x + 0.13, 0.035, 0.12], 0.006, gold);
+                    addProbeRod(lattice, [x, 0.035, 0.12], [x + 0.13, 0.035, -0.12], 0.006, gold);
+                }
+            }
+            addProbeRod(group, [0, 0.16, 0], [0.18, 0.65, 0], 0.009, silver);
+            addProbeRod(group, [0, 0.16, 0], [-0.32, 0.58, 0], 0.009, silver);
+            addProbeRod(group, [0, 0.16, 0], [0.32, 0.58, 0], 0.009, silver);
+        } else if (id === "jwst") {
+            const bus = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.28, 0.34), gold);
+            bus.position.y = -0.42;
+            group.add(bus);
+            const back = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.38), dark);
+            back.position.y = -0.61;
+            group.add(back);
+            const layerColors = [0xc4cbd0, 0xb9a6bf, 0xd4d8dc, 0xa999b9, 0xd8dce0];
+            for (let i = 0; i < 5; i++) {
+                const shieldMaterial = new THREE.MeshStandardMaterial({
+                    color: layerColors[i], metalness: 0.42, roughness: 0.38,
+                    emissive: 0x3c273f, emissiveIntensity: 0.1,
+                    transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false
+                });
+                const shield = new THREE.Mesh(new THREE.PlaneGeometry(1.65 - i * 0.1, 1.18 - i * 0.075), shieldMaterial);
+                shield.rotation.x = -Math.PI / 2;
+                shield.rotation.z = Math.PI / 4;
+                shield.position.y = -0.2 - i * 0.045;
+                group.add(shield);
+            }
+            const mirrorPositions = [[0, 0]];
+            for (let i = 0; i < 6; i++) mirrorPositions.push([Math.cos(i * Math.PI / 3) * 0.145, Math.sin(i * Math.PI / 3) * 0.145]);
+            for (let i = 0; i < 11; i++) mirrorPositions.push([Math.cos(i * Math.PI / 6) * 0.29, Math.sin(i * Math.PI / 6) * 0.29]);
+            mirrorPositions.forEach(position => {
+                const segment = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.045, 6), probeMaterial(0xdcae36, 0.52, 0.37, 0x765211, 0.12));
+                segment.position.set(position[0], 0.48, position[1]);
+                group.add(segment);
+            });
+            const secondary = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.07, 8), silver);
+            secondary.position.y = 0.91;
+            group.add(secondary);
+            for (let i = 0; i < 3; i++) {
+                const angle = i * Math.PI * 2 / 3;
+                addProbeRod(group, [Math.cos(angle) * 0.4, 0.49, Math.sin(angle) * 0.4], [0, 0.88, 0], 0.014, silver);
+            }
+        } else if (id === "parker") {
+            const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.53, 0.53, 0.15, 6), white);
+            shield.position.y = 0.33;
+            group.add(shield);
+            const shieldRim = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.045, 6, 1, true), silver);
+            shieldRim.position.y = 0.33;
+            group.add(shieldRim);
+            const bus = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.31), dark);
+            bus.position.y = -0.02;
+            group.add(bus);
+            for (let i = 0; i < 2; i++) {
+                const flap = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.22), blue);
+                flap.rotation.x = -Math.PI / 2;
+                flap.rotation.z = i ? 0.48 : -0.48;
+                flap.position.set(i ? 0.39 : -0.39, 0.02, 0);
+                group.add(flap);
+            }
+            const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.23, 12), silver);
+            cup.position.y = -0.34;
+            group.add(cup);
+            addProbeRod(group, [0, -0.35, 0], [0, -0.62, 0], 0.012, white);
+        } else if (id === "chandrayaan3") {
+            const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.26, 0.36), gold);
+            chassis.position.y = 0.08;
+            group.add(chassis);
+            const deck = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.4), silver);
+            deck.position.y = 0.23;
+            group.add(deck);
+            for (let i = 0; i < 4; i++) {
+                const x = i % 2 ? 0.17 : -0.17;
+                const z = i < 2 ? -0.16 : 0.16;
+                addProbeRod(group, [x * 0.65, -0.02, z * 0.65], [x * 1.65, -0.46, z * 1.65], 0.018, silver);
+                const foot = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), dark);
+                foot.position.set(x * 1.65, -0.49, z * 1.65);
+                group.add(foot);
+            }
+            const cameraBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.2, 10), dark);
+            cameraBarrel.rotation.x = Math.PI / 2;
+            cameraBarrel.position.set(0.04, -0.02, 0.25);
+            group.add(cameraBarrel);
+            const nozzle = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.22, 8), silver);
+            nozzle.rotation.z = Math.PI;
+            nozzle.position.y = -0.26;
+            group.add(nozzle);
+            const panel = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.035, 0.3), blue);
+            panel.position.set(0.47, 0.11, 0);
+            panel.rotation.z = -0.22;
+            group.add(panel);
+        } else if (id === "lro" || id === "mro" || id === "mom") {
+            const scale = id === "lro" ? 0.88 : 1;
+            const bus = new THREE.Mesh(new THREE.BoxGeometry(0.34 * scale, 0.3 * scale, 0.32 * scale), gold);
+            group.add(bus);
+            addDish(group, id === "lro" ? 0.33 : 0.4, 0.25, white, silver);
+            const cameraBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.24, 12), dark);
+            cameraBarrel.rotation.x = Math.PI / 2;
+            cameraBarrel.position.set(0.03, -0.02, 0.27);
+            group.add(cameraBarrel);
+            for (let side = -1; side <= 1; side += 2) {
+                const wing = new THREE.Mesh(new THREE.BoxGeometry(0.66 * scale, 0.035, 0.3 * scale), blue);
+                wing.position.set(side * 0.58 * scale, -0.03, 0);
+                wing.rotation.z = side * 0.04;
+                group.add(wing);
+                for (let i = -1; i <= 1; i++) {
+                    const grid = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.042, 0.3 * scale), silver);
+                    grid.position.set(side * (0.32 + (i + 1) * 0.18) * scale, -0.025, 0);
+                    group.add(grid);
+                }
+            }
+        } else if (id === "juno") {
+            const vault = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.38, 6), gold);
+            group.add(vault);
+            const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.06, 6), white);
+            cap.position.y = 0.22;
+            group.add(cap);
+            for (let i = 0; i < 3; i++) {
+                const wing = new THREE.Group();
+                wing.rotation.y = i * Math.PI * 2 / 3;
+                const panel = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.045, 1.82), blue);
+                panel.position.set(0, 0, 1.12);
+                wing.add(panel);
+                for (let j = 0; j < 5; j++) {
+                    const grid = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.052, 0.012), silver);
+                    grid.position.set(0, 0.003, 0.42 + j * 0.29);
+                    wing.add(grid);
+                }
+                group.add(wing);
             }
         }
-        if(id==="parker") {
-            const shield=new THREE.Mesh(new THREE.ConeGeometry(.38,.28,8),new THREE.MeshStandardMaterial({color:0xbfc6ce,metalness:.72,roughness:.3}));
-            shield.position.x=.28;shield.rotation.z=-Math.PI/2;group.add(shield);
-        }
+        group.scale.setScalar(id === "voyager1" || id === "voyager2" ? 0.3 : 0.32);
         return group;
     }
 
@@ -269,35 +517,56 @@
         ["mro","Mars Reconnaissance Orbiter","MRO","NASA","mars", .86, 227900000, "High-resolution Mars orbiter studying surface geology, climate, and candidate landing sites.", .08],
         ["mom","Mars Orbiter Mission (Mangalyaan)","Mangalyaan","ISRO","mars", 1.08, 227900000, "India's first interplanetary mission, which studied Mars and its atmosphere from orbit.", 1.04],
         ["juno","Juno","Juno","NASA","jupiter", 2.5, 778600000, "Polar-orbiting mission measuring Jupiter's gravity, magnetic field, atmosphere, and interior.", 53],
-        ["voyager1","Voyager 1","Voyager 1","NASA","neptune", 48, 24300000000, "Interstellar mission exploring the outer heliosphere and space beyond the Sun's influence.", 0],
-        ["voyager2","Voyager 2","Voyager 2","NASA","neptune", 45, 20300000000, "Only spacecraft to visit Uranus and Neptune; now continuing its journey through interstellar space.", 0]
+        ["voyager1","Voyager 1","Voyager 1","NASA","heliosphere", 53, 24300000000, "Interstellar mission exploring the outer heliosphere and space beyond the Sun's influence.", 0],
+        ["voyager2","Voyager 2","Voyager 2","NASA","heliosphere", 49, 20300000000, "Only spacecraft to visit Uranus and Neptune; now continuing its journey through interstellar space.", 0]
     ];
-    probeSpecs.forEach(spec => {
+    probeSpecs.forEach((spec, index) => {
         const target = byId[spec[4]];
+        const escapeProbe = spec[4] === "heliosphere";
         const body = {
             id:spec[0], name:spec[1], type:"Deep-Space Probe", radius:.3, distance:spec[5], period:spec[8],
-            rotation:.002, color:"#d4b483", parent:spec[0].startsWith("voyager")?"Outer heliosphere":target.name, agency:spec[3], km:spec[6],
-            overview:spec[7], temp:"Spacecraft operating environment", moons:null
+            rotation:.002, color:"#d4b483", parent:escapeProbe?"Outer heliosphere":target.name,
+            parentId:escapeProbe?null:target.id, agency:spec[3], km:spec[6],
+            overview:spec[7], temp:"Spacecraft operating environment", moons:null,
+            eccentricity:spec[0] === "parker" ? 0.34 : 0.08,
+            inclination:spec[0] === "parker" ? 3.4 : spec[0] === "juno" ? 6.0 : 2.2,
+            phase:index * 0.72
         };
-        body.pivot=new THREE.Group(); body.root=new THREE.Group(); body.mesh=createProbeModel(spec[0]);
+        body.pivot=new THREE.Group();
+        body.pivot.rotation.order="YXZ";
+        body.pivot.rotation.set(THREE.MathUtils.degToRad(body.inclination), index * 0.11, 0);
+        body.orbitPhase=body.phase;
+        body.orbitSpeed=body.period ? 0.12/Math.sqrt(body.period) : 0;
+        body.root=new THREE.Group(); body.mesh=createProbeModel(spec[0]);
         body.root.add(body.mesh); addHitTarget(body.root,body);
         body.pivot.add(body.root);
-        if(spec[0].startsWith("voyager")) {
-            body.root.position.set(spec[5],.15,spec[0]==="voyager1"?4.2:-4.6);
+        if(escapeProbe) {
             solarGroup.add(body.pivot);
-        } else if(spec[0]==="jwst") {
-            body.root.position.set(target.distance+spec[5],.55,0);
-            solarGroup.add(body.pivot);
-        } else if(spec[0]==="parker") {
-            body.root.position.set(spec[5],.3,0);
-            solarGroup.add(body.pivot);
+            body.root.position.set(spec[5], spec[0] === "voyager1" ? 1.2 : -0.8, spec[0] === "voyager1" ? 13 : -11);
+            const angle = spec[0] === "voyager1" ? 0.24 : -0.22;
+            const points = [];
+            for (let i = 0; i <= 160; i++) {
+                const t = i / 160;
+                const radius = 4.5 + t * (spec[5] - 4.5);
+                const bend = angle + Math.sin(t * Math.PI) * 0.12;
+                points.push(new THREE.Vector3(Math.cos(bend) * radius, Math.sin(t * Math.PI) * 1.8, Math.sin(bend) * radius));
+            }
+            const trajectory = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineDashedMaterial({
+                color:spec[0] === "voyager1" ? 0x70cfff : 0x67e3bc,
+                transparent:true, opacity:0.72, dashSize:0.8, gapSize:0.42, depthWrite:false
+            }));
+            trajectory.computeLineDistances();
+            solarGroup.add(trajectory);
+            body.orbitTrack=trajectory;
+            orbitTracks.push({ body, kind:"probe", line:trajectory });
         } else {
-            body.root.position.set(spec[5],.2,0);
+            body.root.position.copy(orbitPosition(body, body.orbitPhase, new THREE.Vector3()));
             target.root.add(body.pivot);
+            body.orbitTrack=addOrbitTrack(body,body.pivot,"probe",spec[0] === "parker" ? 0x8dd4ff : 0x71d7b4,true);
         }
-        body.orbitSpeed=body.period ? 0.12/Math.sqrt(body.period) : 0;
         bodies.push(body); bodyById.set(body.id,body);
     });
+    updateOrbitHighlights();
 
     function bodyPosition(body, out) {
         body.root.getWorldPosition(out);
@@ -309,8 +578,9 @@
         const body=bodyById.get(key) || bodies.find(item => item.name.toLowerCase()===String(id).toLowerCase());
         if(!body) return false;
         focus=body;
-        cameraOffset.set(0,.35,1);
-        zoom=1;
+        cameraOffset.set(body.type === "Deep-Space Probe" ? 1.05 : 0, body.type === "Deep-Space Probe" ? .68 : .35, 1);
+        zoom=body.type === "Deep-Space Probe" ? .72 : 1;
+        updateOrbitHighlights();
         updateDossier(body);
         return true;
     }
@@ -363,6 +633,7 @@
     function setMode(mode) {
         enabled=mode==="solar" || mode==="solar-system";
         solarGroup.visible=enabled;
+        cameraFillLight.position.copy(camera.position);
         if(enabled && !focus) {
             focus=null;
             cameraTarget.copy(overviewCameraPosition);
@@ -408,14 +679,26 @@
     function pointerUp() { dragging=false;previousPointer=null; }
     function wheel(delta) { zoom=Math.max(.35,Math.min(8,zoom+delta*.001)); }
 
+    function setOrbitsVisible(value) {
+        orbitsEnabled=Boolean(value);
+        updateOrbitHighlights();
+        const button=document.getElementById("solar-orbits-toggle");
+        if(button) {
+            button.textContent="ORBITS "+(orbitsEnabled?"ON":"OFF");
+            button.classList.toggle("active",orbitsEnabled);
+            button.setAttribute("aria-pressed",String(orbitsEnabled));
+        }
+        return orbitsEnabled;
+    }
+
     function tick(delta) {
         if(!enabled)return;
         const step=Math.min(delta || .016,.05)*speed;
         elapsed+=step;
         bodies.forEach(body=>{
-            if(body.id!=="sun") {
-                if(body.type==="Moon" || body.type==="Deep-Space Probe") body.pivot.rotation.y+=body.orbitSpeed*step;
-                else body.pivot.rotation.y+=body.orbitSpeed*step;
+            if(body.id!=="sun" && body.type!=="Deep-Space Probe" || body.type==="Deep-Space Probe" && body.parentId) {
+                body.orbitPhase+=body.orbitSpeed*step;
+                body.root.position.copy(orbitPosition(body,body.orbitPhase,new THREE.Vector3()));
             }
             body.mesh.rotation.y+=body.rotation*step*60;
         });
@@ -427,6 +710,7 @@
         } else cameraTarget.copy(overviewCameraPosition);
         camera.position.lerp(cameraTarget,.055);
         camera.lookAt(focus?focusTarget:new THREE.Vector3(0,0,0));
+        cameraFillLight.position.copy(camera.position);
     }
 
     function init(targetScene,targetCamera) {
@@ -444,6 +728,9 @@
                 document.querySelectorAll(".solar-speed [data-speed]").forEach(item=>item.classList.toggle("active",item===button));
             });
         });
+        const orbitButton=document.getElementById("solar-orbits-toggle");
+        if(orbitButton) orbitButton.addEventListener("click",()=>setOrbitsVisible(!orbitsEnabled));
+        setOrbitsVisible(orbitsEnabled);
     }
 
     function setSpeed(value) { speed=value; }
@@ -456,6 +743,8 @@
         setMode,
         tick,
         raycast,
+        setOrbitsVisible,
+        getOrbitsVisible:()=>orbitsEnabled,
         pointerDown,
         pointerMove,
         pointerUp,

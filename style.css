@@ -26,6 +26,8 @@ body {
 
 #canvas-container { position: fixed; inset: 0; z-index: 1; cursor: grab; }
 #canvas-container:active { cursor: grabbing; }
+#mobile-control-strip { display: none; }
+#mobile-voice-toggle { display: none; }
 
 /* Top-Left Brand Pill with Custom Logo */
 #top-pill {
@@ -45,9 +47,9 @@ body {
 #brand-logo { width: 30px; height: 30px; border-radius: 9px; display: block; }
 #top-pill h1 { font-size: 14px; font-weight: 700; margin: 0; letter-spacing: 2px; }
 .sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.08); }
-#mini-status { font-size: 11px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+#mini-status { min-width: 0; font-size: 11px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
 #mini-status b { color: var(--terra); }
-#clock { font-family: 'Courier New', monospace; color: var(--sage); }
+#clock { flex: 0 0 auto; min-width: max-content; white-space: nowrap; font-family: 'Courier New', monospace; color: var(--sage); }
 
 .mode-switcher, .solar-speed, .solar-jump-bar, .solar-dossier {
     position: fixed;

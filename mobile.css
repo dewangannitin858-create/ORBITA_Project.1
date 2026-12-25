@@ -1,5 +1,7 @@
 @media (max-width: 767px) {
-    body { height: 100dvh; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+    html, body { width: 100%; height: 100dvh; min-height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+    #canvas-container canvas { touch-action: none; }
+    body { padding: 0; }
     .mode-switcher {
         top: calc(58px + env(safe-area-inset-top));
         left: 8px;
@@ -7,6 +9,7 @@
         padding: 4px;
         border-radius: 12px;
     }
+
     .mode-button { padding: 8px 10px; }
     .solar-jump-bar {
         top: calc(108px + env(safe-area-inset-top));
@@ -210,3 +213,234 @@
     #inspector-overlay { z-index: 39; }
     #inspector-reopen { display: none !important; }
 }
+
+    @media (max-width: 767px) {
+        #top-pill {
+            top: calc(8px + env(safe-area-inset-top));
+            left: 8px;
+            right: auto;
+            width: max-content;
+            max-width: none;
+            height: 42px;
+            gap: 7px;
+            padding: 6px 8px;
+        }
+        #top-pill .sep { display: none; }
+        #mini-status { display: contents; }
+        #mini-status > span:not(#clock) { display: none; }
+        #clock {
+            position: fixed;
+            top: calc(8px + env(safe-area-inset-top));
+            right: 8px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+            border: 1px solid rgba(127,163,141,.22);
+            border-radius: 12px;
+            background: var(--clay-bg);
+            box-shadow: var(--clay-shadow);
+            font-size: 10px;
+        }
+        .mode-switcher {
+            top: calc(8px + env(safe-area-inset-top));
+            left: 50%;
+            right: auto;
+            transform: translateX(-50%);
+            gap: 2px;
+            padding: 3px;
+        }
+        .mode-button { min-height: 40px; padding: 7px 8px; font-size: 9px; }
+
+        #mobile-control-strip {
+            position: fixed;
+            z-index: 31;
+            top: calc(58px + env(safe-area-inset-top));
+            left: 8px;
+            right: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-x;
+        }
+        #mobile-control-strip::-webkit-scrollbar { display: none; }
+        #mobile-control-strip > * { position: static !important; inset: auto !important; flex: 0 0 auto; max-width: none; transform: none !important; }
+        #station-focus-bar, #info-legend, .earth-orbit-controls, .solar-jump-bar, .solar-speed {
+            position: static;
+            inset: auto;
+            width: max-content;
+            max-width: none;
+            margin: 0;
+            transform: none;
+            box-shadow: var(--clay-shadow);
+        }
+        #station-focus-bar { display: flex; gap: 4px; }
+        #info-legend { display: flex; gap: 3px; }
+        .earth-orbit-controls { display: flex; }
+        .earth-orbit-controls > span { display: none; }
+        .solar-mode #station-focus-bar, .solar-mode #info-legend, .solar-mode .earth-orbit-controls { display: none !important; }
+        body:not(.solar-mode) #solar-jump-bar, body:not(.solar-mode) #solar-speed { display: none !important; }
+        .solar-mode #solar-jump-bar, .solar-mode #solar-speed { display: flex; }
+        .station-focus, .info-filter, .earth-orbit-controls button, .solar-jump-bar button, .solar-speed button {
+            min-height: 40px;
+            padding: 8px 10px;
+        }
+        #info-legend { overflow: visible; }
+        .solar-jump-bar { overflow: visible; }
+        .solar-speed span { display: inline-flex; padding: 0 3px; white-space: nowrap; font-size: 8px; }
+
+        #icon-dock {
+            top: auto;
+            left: 8px;
+            bottom: calc(12px + env(safe-area-inset-bottom));
+            gap: 6px;
+            max-height: min(45dvh, 360px);
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+        .dock-btn { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px; }
+        body.mobile-sheet-expanded #icon-dock { transform: translateX(calc(-100% - 12px)); }
+
+        #voice-pill {
+            bottom: calc(8px + var(--keyboard-offset, 0px) + env(safe-area-inset-bottom));
+            z-index: 46;
+            width: calc(100vw - 16px);
+            min-height: 48px;
+            padding: 5px;
+            gap: 4px;
+            transition: bottom .2s ease, transform .2s ease;
+        }
+        #mic-pill-btn, #voice-send-btn, #voice-mute-btn, #voice-help-btn { min-height: 40px; }
+        #mic-pill-btn { padding: 8px; font-size: 10px; }
+        #voice-command-input { min-width: 0; height: 40px; font-size: 12px; }
+        .voice-icon-btn { flex-basis: 40px; width: 40px; height: 40px; font-size: 14px; }
+        body.mobile-sheet-open:not(.mobile-voice-open) #voice-pill { visibility: hidden; pointer-events: none; transform: translateY(12px); }
+        body.mobile-sheet-open.mobile-voice-open #voice-pill {
+            bottom: max(calc(36dvh + 8px + env(safe-area-inset-bottom)), calc(var(--keyboard-offset, 0px) + 8px + env(safe-area-inset-bottom)));
+        }
+        body.mobile-sheet-open.mobile-voice-open.mobile-sheet-expanded #voice-pill {
+            bottom: max(calc(78dvh + 8px + env(safe-area-inset-bottom)), calc(var(--keyboard-offset, 0px) + 8px + env(safe-area-inset-bottom)));
+        }
+        body.mobile-sheet-open.mobile-voice-open.mobile-sheet-expanded .voice-response {
+            bottom: max(calc(78dvh + 66px + env(safe-area-inset-bottom)), calc(var(--keyboard-offset, 0px) + 58px + env(safe-area-inset-bottom)));
+        }
+        body.mobile-sheet-open.mobile-voice-open.mobile-sheet-peek #voice-pill {
+            bottom: max(calc(92px + env(safe-area-inset-bottom)), calc(var(--keyboard-offset, 0px) + 8px + env(safe-area-inset-bottom)));
+        }
+        body.mobile-sheet-open.mobile-voice-open.mobile-sheet-peek .voice-response {
+            bottom: max(calc(150px + env(safe-area-inset-bottom)), calc(var(--keyboard-offset, 0px) + 58px + env(safe-area-inset-bottom)));
+        }
+        body.mobile-sheet-open.mobile-voice-open .voice-response {
+            bottom: max(calc(36dvh + 66px + env(safe-area-inset-bottom)), calc(var(--keyboard-offset, 0px) + 58px + env(safe-area-inset-bottom)));
+        }
+        #mobile-voice-toggle {
+            display: none;
+            position: fixed;
+            z-index: 51;
+            right: 10px;
+            bottom: calc(36dvh + 8px + env(safe-area-inset-bottom));
+            min-width: 72px;
+            min-height: 44px;
+            padding: 8px 11px;
+            border: 1px solid rgba(127,163,141,.35);
+            border-radius: 14px;
+            background: var(--clay-bg);
+            box-shadow: var(--clay-shadow);
+            color: var(--sage);
+            font-size: 11px;
+            font-weight: 800;
+        }
+        body.mobile-sheet-open #mobile-voice-toggle { display: block; }
+        body.mobile-sheet-open.mobile-sheet-expanded #mobile-voice-toggle { bottom: calc(78dvh + 8px + env(safe-area-inset-bottom)); }
+        body.mobile-sheet-open.mobile-sheet-peek #mobile-voice-toggle { bottom: calc(92px + env(safe-area-inset-bottom)); }
+        body.mobile-sheet-open.mobile-voice-open #mobile-voice-toggle { display: none; }
+        body.mobile-sheet-open.mobile-voice-open #voice-pill { z-index: 52; }
+
+        #mobile-info-sheet {
+            display: flex !important;
+            position: fixed;
+            z-index: 50;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 36dvh;
+            min-height: 0;
+            max-height: 78dvh;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,.1);
+            border-bottom: 0;
+            border-radius: 20px 20px 0 0;
+            padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+            transform: translateY(calc(100% + env(safe-area-inset-bottom) + 8px));
+            transition: transform .24s cubic-bezier(.2,.8,.2,1), height .24s cubic-bezier(.2,.8,.2,1);
+            touch-action: pan-y;
+        }
+        #mobile-info-sheet.open { bottom: 0; transform: translateY(0); }
+        #mobile-info-sheet.mobile-sheet-peek,
+        #mobile-info-sheet.inspector-collapsed { height: 84px; max-height: 84px; }
+        #mobile-info-sheet.expanded { height: 78dvh; max-height: 78dvh; }
+        #mobile-info-sheet.mobile-sheet-peek .sheet-content,
+        #mobile-info-sheet.mobile-sheet-peek .inspector-mobile-controls,
+        #mobile-info-sheet.inspector-collapsed .sheet-content { display: none !important; }
+        .sheet-grabber {
+            position: relative;
+            flex: 0 0 20px;
+            width: 100%;
+            height: 20px;
+            margin: -4px 0 2px;
+            padding: 8px 0;
+            background: transparent;
+            touch-action: none;
+            cursor: ns-resize;
+        }
+        .sheet-grabber::after {
+            content: "";
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            width: 44px;
+            height: 4px;
+            border-radius: 99px;
+            background: rgba(255,255,255,.34);
+            transform: translateX(-50%);
+        }
+        .sheet-head { flex: 0 0 auto; align-items: center; gap: 5px; min-width: 0; }
+        .sheet-head > div:first-child { min-width: 0; }
+        #sheet-status { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sheet-head h2 { overflow: hidden; margin: 3px 0 5px; text-overflow: ellipsis; white-space: nowrap; }
+        .sheet-actions { flex: 0 0 auto; gap: 4px; }
+        .sheet-actions button { min-width: 40px; min-height: 40px; padding: 6px 8px; font-size: 10px; }
+        #sheet-back { display: none; }
+        body.inspecting-satellite #sheet-back { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+        body.solar-mode #mobile-info-sheet { display: none !important; }
+        body.solar-mode.mobile-solar-sheet #mobile-info-sheet,
+        body.solar-mode #mobile-info-sheet.solar-sheet { display: flex !important; }
+        body.solar-mode #sheet-status, body.solar-mode #sheet-follow, body.solar-mode #sheet-expand { display: none; }
+        body.solar-mode #sheet-back { display: none !important; }
+        body.solar-mode #mobile-info-sheet .sheet-content > :not(#mobile-solar-content) { display: none !important; }
+        .sheet-content {
+            display: block;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 2px 0 8px;
+            -webkit-overflow-scrolling: touch;
+        }
+        #mobile-capture-slot .cam-feed-card { margin-bottom: 8px; }
+        #mobile-solar-content .solar-facts { margin-top: 6px; }
+        #mobile-solar-content .solar-photo-preview { height: 130px; }
+        #solar-dossier { display: none !important; }
+        .solar-mode #solar-jump-bar { max-width: none; }
+        .solar-mode #solar-speed { max-width: none; }
+        #inspector-overlay { z-index: 39; }
+        #inspector-reopen { display: none !important; }
+        .inspector-callout-pill { max-width: calc(100vw - 24px); }
+    }

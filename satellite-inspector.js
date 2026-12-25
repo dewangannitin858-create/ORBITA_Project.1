@@ -724,7 +724,7 @@
         const bottom = mobile && active && sheet.classList.contains("open")
             ? sheet.getBoundingClientRect().top - 12
             : height - 58;
-        const area = { left: 10, right: Math.max(150, right), top: 62, bottom: Math.max(190, bottom) };
+        const area = { left: 10, right: Math.max(150, right), top: mobile ? 116 : 62, bottom: Math.max(190, bottom) };
         const projected = new THREE.Vector3();
         frameEntries.forEach(entry => {
             visual.localToWorld(projected.copy(entry.part.offset));

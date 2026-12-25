@@ -18,7 +18,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.05, 1000);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 document.getElementById('canvas-container').appendChild(renderer.domElement);
 camera.position.set(0, 1.2, 12.8);
 let orbitaMode = "earth";
@@ -729,14 +729,53 @@ let sheetFollowActive = false;
 function openMobileSheet() {
     const sheet = document.getElementById("mobile-info-sheet");
     if (sheet) {
-        sheet.classList.add("open");
-        sheet.classList.remove("inspector-collapsed");
+        if (window.ORBITA_MOBILE) window.ORBITA_MOBILE.open("half");
+        else {
+            sheet.classList.add("open");
+            sheet.classList.remove("inspector-collapsed");
+        }
     }
 }
 function closeMobileSheet() {
     const sheet = document.getElementById("mobile-info-sheet");
+    if (document.body.classList.contains("solar-mode")) {
+        const solarDossier = document.getElementById("solar-dossier");
+        if (solarDossier) solarDossier.hidden = true;
+        if (window.ORBITA_MOBILE) window.ORBITA_MOBILE.close();
+        return;
+    }
     if (viewMaxActive) toggleViewMax(false);
-    if (sheet) sheet.classList.remove("open");
+    selectedSat = null;
+    sheetFollowActive = false;
+    if (orbitLine) {
+        earthGroup.remove(orbitLine);
+        orbitLine.geometry.dispose();
+        orbitLine.material.dispose();
+        orbitLine = null;
+    }
+    if (gsLinkLine) {
+        earthGroup.remove(gsLinkLine);
+        gsLinkLine.geometry.dispose();
+        gsLinkLine.material.dispose();
+        gsLinkLine = null;
+    }
+    window.ORBITA_ORBITS.setSelectedPath(null);
+    window.ORBITA_INSPECTOR.onSatelliteSelected(null);
+    window.ORBITA_INSPECTOR.onSatelliteFocused(null, false);
+    document.getElementById("pill-sat").innerText = "NO TARGET";
+    document.getElementById("pill-country").innerText = "--";
+    document.getElementById("t-country").innerText = "--";
+    document.getElementById("t-sensor").innerText = "--";
+    document.getElementById("t-alt").innerText = "--";
+    document.getElementById("t-vel").innerText = "--";
+    document.getElementById("t-coords").innerText = "--";
+    document.getElementById("t-gs-link").innerText = "--";
+    const followButton = document.getElementById("sheet-follow");
+    followButton.classList.remove("active");
+    followButton.innerText = "Follow";
+    if (window.ORBITA_MOBILE) window.ORBITA_MOBILE.close();
+    else if (sheet) sheet.classList.remove("open");
+    renderSatelliteList();
 }
 function toggleSheetFollow() {
     sheetFollowActive = !sheetFollowActive;
@@ -908,7 +947,7 @@ function updateHUD() {
     const sheetAlert = document.getElementById("sheet-no-info");
     if (sheetAlert) sheetAlert.classList.toggle("visible", selectedSat.infoStatus === "NONE");
     const sheetName = document.getElementById("sheet-name");
-    if (sheetName) sheetName.innerText = selectedSat.name;
+    if (sheetName && !document.body.classList.contains("solar-mode")) sheetName.innerText = selectedSat.name;
     document.getElementById("sheet-alt").innerText = `${selectedSat.alt.toFixed(1)} KM`;
     document.getElementById("sheet-vel").innerText = `${selectedSat.vel.toFixed(2)} KM/S`;
     document.getElementById("sheet-coords").innerText = `${selectedSat.lat.toFixed(1)}°, ${selectedSat.lon.toFixed(1)}°`;

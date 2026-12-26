@@ -3,8 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "package": "node scripts/package-skill.js",
     "track": "node scripts/track.js",
-    "update-tle": "node scripts/update-tle.js"
+    "update-tle": "node scripts/fetch-tle.js"
   },
   "dependencies": {
     "satellite.js": "5.0.0"

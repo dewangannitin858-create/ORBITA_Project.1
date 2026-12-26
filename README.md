@@ -45,6 +45,12 @@ Almost every existing space platform overlooks **four deeply connected ground-le
 
 ---
 
+## AI Agent Skill
+
+The [`orbita-skill/`](orbita-skill/) package provides an Agensi.io AI Agent Skill for **Claude Code, Cursor, Codex, and ChatGPT**. It supports SGP4 satellite position lookups and overhead-pass predictions using bundled CelesTrak TLE data for 15,000+ active satellites, with an optional keyless TLE refresh. See [`orbita-skill/SKILL.md`](orbita-skill/SKILL.md) for agent instructions; build the distributable archive with `npm --prefix orbita-skill run package`.
+
+---
+
 ## System Specifications
 
 | Subsystem | Technical Specification |

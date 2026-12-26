@@ -78,6 +78,12 @@ function findSatellite(data, query) {
             return iss;
         }
     }
+    if (normalizedQuery === "tiangong") {
+        const station = data.satellites.find(item => item.name.toLowerCase() === "css (tianhe)");
+        if (station) {
+            return station;
+        }
+    }
 
     const exactMatches = data.satellites.filter(item =>
         item.noradId === query.trim() || item.name.toLowerCase() === normalizedQuery);

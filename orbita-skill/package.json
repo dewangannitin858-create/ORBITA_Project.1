@@ -1,0 +1,12 @@
+{
+  "name": "orbita-skill",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "track": "node scripts/track.js",
+    "update-tle": "node scripts/update-tle.js"
+  },
+  "dependencies": {
+    "satellite.js": "5.0.0"
+  }
+}
